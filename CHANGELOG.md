@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.39.1] — 2026-12-02
+
+It's mono, yo!'s US price is back to $0.99, now that the store shows it (#136).
+
+### Changed
+- **It's mono, yo!'s US price is $0.99,** down from $1.99. The owner set it on 2026-12-02 as a global price change from Denmark (9 kr), and both the US App Store page and Apple's lookup show $0.99. No app release goes with it.
+  - **What changes:**
+    - the store fragments' facts line;
+    - `its-mono-yo.en.offer.json`, now `0.99`;
+    - the README store block;
+    - the kit's It's mono example.
+
+### Who should move
+- **It's mono, yo!:** paste its fragments, Offer and README block from v1.39.1 (JarlLyng/It-s-mono-yo-#122).
+- **Everyone else: nobody.**
+
 ## [1.39.0] — 2026-11-25
 
 Categorical fills, so an app can tell kinds of things apart by colour: first the clip types on Edwell's timeline (#112).
@@ -1604,6 +1620,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.39.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.1
 [1.39.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.0
 [1.38.2]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.38.2
 [1.38.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.38.1
