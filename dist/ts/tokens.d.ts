@@ -1,4 +1,4 @@
-// IAMJARL Design Tokens v1.39.0: generated, do not edit
+// IAMJARL Design Tokens v1.39.1: generated, do not edit
 
 export declare const meta: { readonly name: string; readonly version: string };
 
