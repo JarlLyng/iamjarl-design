@@ -14,7 +14,8 @@
 //                                   numbers want a face of their own (#91)
 //     "panels": "bordered",         cards drawn with a thin border, as in a
 //                                   hardware manual; absent means flat (#83)
-//     "light": { "background", "surface", "text", "accent", "accentText" },
+//     "light": { "background", "surface", "text", "accent", "accentText",
+//                "textSecondary", "textTertiary" },
 //     "dark":  { … }                every field optional
 //   }
 //
@@ -28,7 +29,7 @@
 import { parseColor, contrastRatio } from '../scripts/color.js';
 
 export const MODES = ['light', 'dark'];
-export const COLOR_FIELDS = ['background', 'surface', 'text', 'accent', 'accentText'];
+export const COLOR_FIELDS = ['background', 'surface', 'text', 'accent', 'accentText', 'textSecondary', 'textTertiary'];
 
 // Secondary and tertiary text, mixed from the site's text toward its ground, so
 // they keep the text's warmth or coolness instead of the tokens' neutral grey.
@@ -88,8 +89,11 @@ export function identityFor(registry, appId, tokens) {
       declared,
       background, surface: own.surface ?? null, text, accent, accentText,
       onAccent: onColor(accent),
-      textSecondary: reground ? mix(text, background, TEXT_MIX.secondary) : null,
-      textTertiary: reground ? mix(text, background, TEXT_MIX.tertiary) : null,
+      // Mixed from the text toward the ground, unless the site chose its own: on
+      // a light, warm ground the mix can fall under AA (Whiskerling's tertiary
+      // came out at 4.2:1, #126). The validator holds either to AA.
+      textSecondary: own.textSecondary ?? (reground ? mix(text, background, TEXT_MIX.secondary) : null),
+      textTertiary: own.textTertiary ?? (reground ? mix(text, background, TEXT_MIX.tertiary) : null),
     };
   }
 

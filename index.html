@@ -687,7 +687,8 @@
       }
       for (const [k, v] of Object.entries(node)) leaves(v, `${at}.${k}`);
     })(tokens.brand.appIcons, 'brand.appIcons');
-    for (const app of registry.apps.filter(a => a.status === 'shipped' && a.icon)) {
+    // An app with an icon of its own (Whiskerling, #126) has no motif here.
+    for (const app of registry.apps.filter(a => a.status === 'shipped' && a.icon && !a.icon.own)) {
       const fam = tokens.brand.appIcons.families[app.icon.family];
       $('app-icon-grid').append(el('figure', {},
         el('div', { class: 'ground', style: `background: ${fam.ground}` },

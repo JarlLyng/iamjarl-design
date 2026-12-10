@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.40.0] — 2026-12-10
+
+Whiskerling joins the registry on its App Store launch: its entry, its identity sheet and its store fragments (#126).
+
+### Added
+- **Whiskerling in `apps.json`,** a virtual kitten for iPad.
+  - **Category:** `play` ("Play and art"), as the first game and the first app for children.
+  - **The store:** App Store 6835849162, iPadOS 17 or later, free, in English and Danish.
+  - **So the release carries:**
+    - its store fragments, Offers and README blocks in `en` and `da`;
+    - a Smart App Banner;
+    - `dist/footers/whiskerling.html`;
+    - `dist/identity/whiskerling.css`.
+- **Whiskerling's identity:** light only, on warm cream `#FDF1E0` with cards `#FFF8EE` and text `#4A3B35`, the values its `site.css` sets today.
+  - **The accent:** the bow's pink `#E76B86`, for fills and lines, with black on it. Its text is `#A8325A`.
+  - **No display face.** The site uses the system's rounded face, as the game does, which isn't one of the faces this repo ships. The site keeps that line, its `--ij-font-ui`, and the hooks it sets (`--ij-display-weight`, `--ij-wordmark-em`), as well as its two border colours.
+- **`textSecondary` and `textTertiary` in an identity,** for a site's own greys in place of the ones mixed from its text. On Whiskerling's cream the mixed tertiary came out at 4.2:1. Both are held to AA on the ground and the cards.
+- **`"os": "iPadOS"` in a store entry,** for an iPad-only app. Its facts line names iPadOS, as the store does: "Free · iPadOS 17 or later", and in Danish "Gratis · iPadOS 17 eller nyere".
+- **`"icon": { "own": "…" }`:** an app may keep an icon outside the two families and say why. Whiskerling keeps her illustrated kitten, and the build makes no bundle for her.
+
+### Changed
+- **The footer's top-up takes turns.** Footers take turns in id order, and each tops up with the apps that have the fewest links so far.
+  - **Why:** each footer used to choose on its own, by category reach. An app alone in its category went into every topped-up footer, which pushed another app under three. It happened with Edwell in 1.36.0, and Whiskerling would have done it again.
+  - **The result:** every app is now in at least three footers, and the turns go by id, so the order of `apps.json` still doesn't matter.
+  - **Four footers change:**
+    - BotLens and iamjarl.com gain Whiskerling and drop TrimrPix;
+    - Made by Human gains Whiskerling and TrimrPix for iOS, and drops BotLens and PageLens;
+    - TrimrPix for iOS gains Walkful and drops BotLens.
+
+  Whiskerling's own footer links BotLens, Anvil Workout and WODrounds.
+- **The docs page's icon grid** leaves out an app with an icon of its own.
+
+### Who should move
+- **Whiskerling:** take v1.40.0 with `dist/vendor.mjs`.
+  - Load `dist/identity/whiskerling.css` in place of the colour block in `site.css`.
+  - Paste the black store fragments, `whiskerling.en.black.html` and `whiskerling.da.black.html` (and their `.footer.` variants), in place of the hand-written ones.
+  - Put `whiskerling.head.html` in the `<head>`.
+  - Use `<ij-footer app="whiskerling">` with `dist/footers/whiskerling.html` if it wants the portfolio's cross-links.
+- **BotLens, TrimrPix for iOS, iamjarl.com and Made by Human:** their footer changes when they next take a release.
+- **Everyone else: nobody.**
+
 ## [1.39.1] — 2026-12-02
 
 It's mono, yo!'s US price is back to $0.99, now that the store shows it (#136).
@@ -1620,6 +1661,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.40.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.40.0
 [1.39.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.1
 [1.39.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.0
 [1.38.2]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.38.2
