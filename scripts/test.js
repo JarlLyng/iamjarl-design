@@ -485,8 +485,9 @@ const bundledRegistry = JSON.parse(
 check('the bundled registry is projected, not the whole file',
   Object.keys(bundledRegistry).join() === 'apps',
   'categories, meta and $comment are not read by the footer');
-check('the bundle carries no colour data', !/accent|#[0-9a-f]{3,8}\b/i.test(
-  comp.slice(comp.indexOf('const REGISTRY'), comp.indexOf('];', comp.indexOf('const REGISTRY')))),
+// The registry as the bundle holds it, parsed above: the bundle's code around it
+// may name issues (#126) or colour variables, and that is not colour data.
+check('the bundle carries no colour data', !/accent|identity|#[0-9a-f]{3,8}\b/i.test(JSON.stringify(bundledRegistry)),
   'the footer cannot use colour, so it must not ship any');
 check('every field the footer reads survives the projection',
   bundledRegistry.apps.every(a => a.id && a.name && a.url && a.status) &&
@@ -1064,6 +1065,9 @@ check('a README\'s link says ct=github, and the Web Store\'s says utm_source=git
   storeLink(cws, 'github') === 'https://chromewebstore.google.com/detail/botlens/lpopnolnbpkmealenachikdfkfeaoecl?utm_source=github');
 check('the facts line: price, once, the OS floor', factsLine(ios, 'en') === '$2.99 once · iOS 16 or later' &&
   factsLine(mac, 'en') === '$1.99 once · macOS 14 or later');
+check('an iPad-only app names iPadOS, as the store does (#126)',
+  factsLine({ ...ios, os: 'iPadOS', minOS: '17.0', price: { us: 'Free', dk: 'Free' } }, 'en') === 'Free · iPadOS 17 or later' &&
+  factsLine({ ...ios, os: 'iPadOS', minOS: '17.0', price: { us: 'Free', dk: 'Free' } }, 'da') === 'Gratis · iPadOS 17 eller nyere');
 check('a translated page quotes its own storefront in its own words', factsLine(ios, 'da') === '29,00 kr engangskøb · iOS 16 eller nyere');
 check('a free app says so, without "once"', factsLine({ ...ios, price: { us: 'Free' } }, 'en') === 'Free · iOS 16 or later' &&
   factsLine(cws, 'en') === 'Free');
@@ -1114,9 +1118,12 @@ console.log('\nApp icons:');
 {
   const spec = tokens.brand.appIcons;
   const storeApps = registry.apps.filter(a => a.status === 'shipped' && FAMILY_OF_STORE[a.store?.platform]);
-  check('every shipped App Store and Mac App Store app has an icon, in its store\'s family',
-    storeApps.every(a => a.icon?.family === FAMILY_OF_STORE[a.store.platform]),
-    storeApps.filter(a => a.icon?.family !== FAMILY_OF_STORE[a.store.platform]).map(a => a.id).join(', '));
+  const ownIcon = a => typeof a.icon?.own === 'string' && a.icon.own.length > 20 && !a.icon.family;
+  check('every shipped App Store and Mac App Store app has an icon in its store\'s family, or says why it keeps its own',
+    storeApps.every(a => a.icon?.family === FAMILY_OF_STORE[a.store.platform] || ownIcon(a)),
+    storeApps.filter(a => a.icon?.family !== FAMILY_OF_STORE[a.store.platform] && !ownIcon(a)).map(a => a.id).join(', '));
+  check('an app with its own icon gets no bundle: Whiskerling keeps her kitten (#126)',
+    ownIcon(registry.apps.find(a => a.id === 'whiskerling')) && !fs.existsSync(path.join(ROOT, 'dist/icons/whiskerling.icon')));
 
   const stale = [];
   const apps = iconApps(registry);

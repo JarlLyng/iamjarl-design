@@ -1,4 +1,4 @@
-// IAMJARL <ij-store-cta> v1.39.1: generated, do not edit
+// IAMJARL <ij-store-cta> v1.40.0: generated, do not edit
 // Sources: components/store.js, components/ij-store-cta.js, apps.json, badges/
 
 const REGISTRY = {
@@ -242,6 +242,24 @@ const REGISTRY = {
           "da"
         ]
       }
+    },
+    {
+      "id": "whiskerling",
+      "name": "Whiskerling",
+      "store": {
+        "platform": "app-store",
+        "id": "6835849162",
+        "os": "iPadOS",
+        "minOS": "17.0",
+        "price": {
+          "us": "Free",
+          "dk": "Free"
+        },
+        "locales": [
+          "en",
+          "da"
+        ]
+      }
     }
   ]
 };
@@ -283,6 +301,9 @@ const CAMPAIGN = { pt: '128512007', ct: 'site' };
 const README_CT = 'github';
 const MEDIA_TYPE = { 'app-store': '8', 'mac-app-store': '12' };
 const OS_NAME = { 'app-store': 'iOS', 'mac-app-store': 'macOS' };
+// An App Store app that runs on iPad only names iPadOS, as the store does:
+// "os": "iPadOS" in its store entry (#126).
+const OS_OVERRIDES = { 'app-store': ['iOS', 'iPadOS'], 'mac-app-store': ['macOS'] };
 
 // A page locale: which App Store storefront its price comes from, which badge
 // Apple localised for it, and the words around them. English pages quote the
@@ -371,7 +392,7 @@ function factsLine(store, code) {
   const price = u ? l.trial(u.days, u.then) : raw === 'Free' ? l.free : `${raw} ${l.once}`;
   if (!OS_NAME[store.platform]) return price;
   const version = String(store.minOS).replace(/(\.0)+$/, '');
-  return `${price} · ${OS_NAME[store.platform]} ${version} ${l.orLater}`;
+  return `${price} · ${store.os ?? OS_NAME[store.platform]} ${version} ${l.orLater}`;
 }
 
 // Which badge file, for a platform, locale and tone. Apple localises the App

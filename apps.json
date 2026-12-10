@@ -1,7 +1,7 @@
 {
   "$comment": "Canonical list of IAMJARL products. Consumed by <ij-footer> to build cross-links, so a new app is added here once rather than in every site's footer. Each app may carry an `identity` (#65): its own ground, text, accent and display face, emitted as dist/identity/<app>.css; components/identity.js describes the fields. Categories only group the footer's links now; the family accents and faces they carried until 1.21.0 were copied onto their apps. Order is not significant except for the two always-links, which render in the order listed here. Everything else is selected by category and sorted by id, so the list can be re-sorted without rewriting a single fragment.",
   "meta": {
-    "updated": "2026-12-02"
+    "updated": "2026-12-10"
   },
   "categories": {
     "fitness": {
@@ -544,6 +544,45 @@
             "us": "$9.99",
             "dk": "89,00 kr"
           }
+        },
+        "locales": [
+          "en",
+          "da"
+        ]
+      }
+    },
+    {
+      "id": "whiskerling",
+      "name": "Whiskerling",
+      "url": "https://whiskerling.iamjarl.com",
+      "platform": "iPad",
+      "category": "play",
+      "icon": {
+        "own": "A game for children: its icon is the kitten herself, drawn in colour, outside the two line families."
+      },
+      "status": "shipped",
+      "listed": true,
+      "consumes": true,
+      "identity": {
+        "scheme": "light",
+        "light": {
+          "background": "#FDF1E0",
+          "surface": "#FFF8EE",
+          "text": "#4A3B35",
+          "textSecondary": "#6E584C",
+          "textTertiary": "#7A6457",
+          "accent": "#E76B86",
+          "accentText": "#A8325A"
+        }
+      },
+      "store": {
+        "platform": "app-store",
+        "id": "6835849162",
+        "os": "iPadOS",
+        "minOS": "17.0",
+        "price": {
+          "us": "Free",
+          "dk": "Free"
         },
         "locales": [
           "en",

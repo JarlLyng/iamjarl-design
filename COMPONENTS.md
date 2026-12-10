@@ -262,9 +262,17 @@ for every top-up and ended up in nine footers, while the two apps in the two-mem
 **one inbound link each**. Ranking by category reach is the accurate version of the same intent, and
 it levels the distribution: nothing below three, spread down from 2.33 to 0.87.
 
-The ranking is computed from the registry's content, never from its own output. Ranking by actual
-inbound links would make the rule depend on its result, so two runs could disagree and the committed
-fragments would stop being reproducible.
+The ranking is computed from the registry's content alone, so two runs always agree and the committed
+fragments stay reproducible.
+
+**Since 1.40.0 the top-up takes turns** (#126). Each footer used to choose on its own, by category
+reach alone. An app alone in its category then had reach 0 and went into every topped-up footer,
+and the last app in a tie went into none. Edwell (#114) and then Whiskerling each pushed TrimrPix
+for iOS down to two footers.
+- **The turns:** footers now take turns in id order. Each tops up with the apps that have the fewest
+  links so far: what their category gives them, plus every top-up handed out before.
+- **The result:** every app is in at least three footers.
+- **Still reproducible:** the turns go by id, never by the order of `apps.json`.
 
 **Ordering.** Leave it to the registry, not to each site, or the footers drift again in a subtler
 way. Cluster siblings first, then the top-up, then the always-links, each group sorted by id, so

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseColor, contrastRatio, deltaEOK } from './color.js';
-import { LOCALES, badgeFile, factsLine, offer, storeLink } from '../components/store.js';
+import { LOCALES, OS_OVERRIDES, badgeFile, factsLine, offer, storeLink } from '../components/store.js';
 import { identityFor, MODES, COLOR_FIELDS, PANELS } from '../components/identity.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -596,6 +596,7 @@ function validateIdentities(apps, tokensRef, one = 'site identity', many = 'site
       for (const k of Object.keys(own)) if (!COLOR_FIELDS.includes(k)) bad(a, `${mode}: unknown colour "${k}"`);
       if (Object.entries(own).some(([k, v]) => COLOR_FIELDS.includes(k) && !parseColor(v))) { bad(a, `${mode}: a colour is not a colour`); continue; }
       if (Boolean(own.background) !== Boolean(own.text)) bad(a, `${mode}: background and text are declared together, or the tokens' text lands on the new ground`);
+      if ((own.textSecondary || own.textTertiary) && !(own.textSecondary && own.textTertiary && own.text)) bad(a, `${mode}: textSecondary and textTertiary come together, with the text they step down from`);
     }
     if (problems) continue;
     let r;
@@ -637,6 +638,7 @@ function validateStores(apps) {
     if (!ID[s.platform].test(String(s.id))) bad(a, `id "${s.id}" is not a ${s.platform} id`);
     if (s.platform === 'chrome-web-store' && !s.slug) bad(a, 'a Chrome Web Store listing needs its slug');
     if (s.platform !== 'chrome-web-store' && !/^\d+(\.\d+){0,2}$/.test(String(s.minOS))) bad(a, `minOS "${s.minOS}" is not a version`);
+    if (s.os !== undefined && !OS_OVERRIDES[s.platform]?.includes(s.os)) bad(a, `os "${s.os}" is not one ${s.platform} can name`);
     if (!Array.isArray(s.locales) || !s.locales.includes('en')) { bad(a, 'locales must include "en"'); continue; }
     for (const code of s.locales) {
       if (!LOCALES[code]) { bad(a, `no store locale "${code}"`); continue; }

@@ -1,0 +1,9 @@
+<!-- IAMJARL README store block for Whiskerling (da). Generated from apps.json, v1.40.0. Do not edit. -->
+<p>
+  <a href="https://apps.apple.com/app/id6835849162?pt=128512007&amp;ct=github&amp;mt=8"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.40.0/badges/app-store-white-da-dk.svg">
+    <img src="https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.40.0/badges/app-store-black-da-dk.svg" alt="Hent i App Store" width="120" height="40">
+  </picture></a>
+  <br>
+  Gratis · iPadOS 17 eller nyere · <a href="https://whiskerling.iamjarl.com">whiskerling.iamjarl.com</a>
+</p>

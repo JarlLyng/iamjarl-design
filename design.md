@@ -1,4 +1,4 @@
-# IAMJARL Design System (v1.39.1)
+# IAMJARL Design System (v1.40.0)
 
 This document defines a shared visual DNA across all IAMJARL apps and web projects.
 Use together with `tokens.json` (single source of truth).
@@ -141,6 +141,7 @@ So each app declares its **identity** in `apps.json`: its own ground, text, acce
 | `display` | A face from the approved set above | |
 | `background`, `surface` | The page's ground and its cards. Declared together with `text` | |
 | `text` | Body copy. Secondary and tertiary text are mixed from it toward the ground, so a warm site's grey is warm | **7:1** on the ground and the cards, because it is the body of a marketing page. The two mixes at AA |
+| `textSecondary`, `textTertiary` | A site's own secondary and tertiary text, in place of the mixes, declared together with `text` (#126). For a light, warm ground where the mix falls under AA: Whiskerling's tertiary mix came out at 4.2:1 | **4.5:1** on the ground and the cards |
 | `accent` | What the site leans on: strokes, fills, the one line in a drawing | Able to carry black or white at AA, so it can be a button. **Not** held to contrast as text |
 | `accentText` | The accent's text-safe variant, for links, small highlights and focus rings. Defaults to `accent` | **4.5:1** on the ground and the cards |
 | `numerals` | A second face from the approved set, for `.ij-numeral` and the figures in a table, when the numbers want their own (#91): Anvil's headlines are Outfit and its weights and reps JetBrains Mono. Absent: the display face | |
@@ -170,6 +171,7 @@ So each app declares its **identity** in `apps.json`: its own ground, text, acce
 | **Echolume** | both | the tokens' | `#D0FF00` (`#4A5900` by day), the icon's lime | Outfit |
 | **It's 404 yo!**, **Patternaut** | both | the tokens' | `#D0FF00` (`#4A5900` by day), the icon's lime | JetBrains Mono |
 | BotLens, PageLens | both | the tokens' | `#217370` / `#35B6B2` | Outfit |
+| **Whiskerling** | light | warm cream `#FDF1E0`, brown `#4A3B35`, cards `#FFF8EE`, its own greys | `#E76B86` (`#A8325A`), the kitten's bow | the system's rounded face, set by the site |
 
 Only BotLens and PageLens still carry their family's values, light / dark. Echolume (#116), It's 404 and Patternaut (#132) keep their faces and their ground, the tokens' in both modes, and take their icons' lime: as the accent by night, where it reads as text too, and by day as a highlighter with a dark olive for links, as on TonVault. TrimrPix (#96) is one identity on two sites: the same lilac-white ground, ink (15.1:1), white cards and Bricolage Grotesque, with each app's own icon colour as the accent. The Mac site's lime is a highlighter, as on TonVault, 1.0:1 on the ground and so never text, with a dark olive for links (6.8:1); the iPhone site's magenta draws and its deep magenta writes (5.5:1), as on Walkful. The ground tells it apart from Walkful's sand, Wean's grey-blue, Anvil's notebook and TonVault's paper, and its picture is its own work: the same photo before and after, with the sizes. Anvil (#91) shares the icons' magenta with Walkful and Wean and is told apart by its ground, a clean notebook neutral, and by its two faces: Outfit for the words, JetBrains Mono for every number. TonVault (#91) is a light service manual: black ink on paper, bordered panels, and the icon's lime as a highlighter. Lime is 1.1:1 on the paper, so it is never text there: it fills behind black text, and inside the waveforms, whose ink edge carries their shape; its links take a dark olive. Each will change when its site gets its own personality. Wean shares Walkful's magenta, the iPhone icons' line, and differs in ground and face: cool where Walkful is warm, a humanist sans where Walkful has a serif. WODrounds is the first dark site: the app's own lime on near-black, which reads as text too (16.8:1), so it needs no second accent. Its numbers are the picture, so it has no drawings; two gym photos in black and white set the mood around them (#81). It's mono is the second dark site with the same lime, the app's own, and must not read as WODrounds' template: its ground is a blue-black desk at night rather than a neutral black, its cards are bordered panels like a hardware manual, and its pictures are drawings of the samplers it serves (#83). Edwell (#114) is the third dark site with the lime, and the serif keeps it apart from the other two, which speak mono: Fraunces for headlines, on the app window's own black, with its preview panel's `#0D0D0D` for cards. Its lime marks the playhead, the selection and the buy button, never long text, and its pictures are the app's window and timeline with real frames, no drawings and no photos. The docs page renders this table live from `apps.json`, with every contrast.
 
@@ -412,6 +414,10 @@ Small details may be solid shapes instead: a dot, a heel, a play triangle. A mot
 - a line of another weight.
 
 A contract test holds every motif to this and to the box.
+
+**An icon of its own.** An app may keep an icon outside the two families, and the registry says why:
+`"icon": { "own": "…" }`. The build makes no bundle for it. Whiskerling (#126), a game for children,
+keeps the kitten herself, drawn in colour.
 
 ## Rules (non-negotiable)
 1. **Do not hardcode colors**.

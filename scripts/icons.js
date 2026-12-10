@@ -25,8 +25,11 @@ import path from 'node:path';
 // Store app a Mac one.
 export const FAMILY_OF_STORE = { 'app-store': 'iphone', 'mac-app-store': 'mac' };
 
+// An app may keep an icon of its own, outside the two families, and says why:
+//   "icon": { "own": "A game for children: …" }
+// The build makes no bundle for it.
 export function iconApps(registry) {
-  return registry.apps.filter(a => a.status === 'shipped' && a.icon);
+  return registry.apps.filter(a => a.status === 'shipped' && a.icon && !a.icon.own);
 }
 
 function srgb(hex) {
