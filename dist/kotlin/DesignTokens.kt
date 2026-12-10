@@ -1,4 +1,4 @@
-// IAMJARL design tokens v1.40.0 for Jetpack Compose. Generated from tokens.json by
+// IAMJARL design tokens v1.41.0 for Jetpack Compose. Generated from tokens.json by
 // scripts/build.js: do not edit. Copy it from the release tag your app pins, as the
 // README says under "Android (Jetpack Compose)"; DesignTokens.VERSION is the version.
 // It needs androidx.compose.ui and androidx.compose.material3.
@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
  */
 object DesignTokens {
     /** The tokens.json version this file was generated from. */
-    const val VERSION: String = "1.40.0"
+    const val VERSION: String = "1.41.0"
 
     object Spacing {
         val xs: Dp = 4.dp
@@ -228,6 +228,7 @@ object DesignTokens {
             object Surface {
                 val default: Color = Color(0xFFFFFFFF)
                 val raised: Color = Color(0x05000000) // rgba(0, 0, 0, 0.02)
+                val overlay: Color = Color(0xFFFFFFFF)
             }
 
             object Border {
@@ -274,6 +275,7 @@ object DesignTokens {
             object Surface {
                 val default: Color = Color(0xFF000000)
                 val raised: Color = Color(0x08FFFFFF) // rgba(255, 255, 255, 0.03)
+                val overlay: Color = Color(0xFF1C1C1E)
             }
 
             object Border {
@@ -332,6 +334,7 @@ object DesignTokens {
         object Surface {
             val default: Color @Composable get() = adaptive(ColorToken.Light.Surface.default, ColorToken.Dark.Surface.default)
             val raised: Color @Composable get() = adaptive(ColorToken.Light.Surface.raised, ColorToken.Dark.Surface.raised)
+            val overlay: Color @Composable get() = adaptive(ColorToken.Light.Surface.overlay, ColorToken.Dark.Surface.overlay)
         }
 
         object Border {

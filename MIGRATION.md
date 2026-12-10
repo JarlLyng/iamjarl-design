@@ -108,6 +108,7 @@ This table gets a row for every release, including the ones where the answer is 
 | **1.39.0** | Four mode-aware categorical fills, `category.blue/teal/amber/rose`, for telling kinds of things apart | No, except Edwell: a fill per clip type in place of its neutral `clipFill` |
 | **1.39.1** | It's mono, yo!'s US price is $0.99 in its store fragments, README block and JSON-LD offer | No, except It's mono: paste its fragments, offer and README block from v1.39.1, now that the App Store shows $0.99 |
 | **1.40.0** | Whiskerling in the registry, with its identity and store fragments; `textSecondary`/`textTertiary`, `store.os` and `icon.own`; the footer's top-up takes turns, so four footers change | No, except Whiskerling (take its sheet, fragments and footer), and the four sites whose footer changes, on their next release |
+| **1.41.0** | `surface.overlay`: an opaque surface for dialogs, sheets and menus, `#FFFFFF` / `#1C1C1E` | No, except WODrounds on Android: fill its dialog with `Palette.Surface.overlay` |
 
 ### Who needs to migrate
 - ✅ **Everyone** — bump the version. Nothing you use today changes value or name.

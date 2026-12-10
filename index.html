@@ -461,6 +461,8 @@
         contrast = key === 'disabled' ? verdict(ratio(value, m.background.app), 0, 'on background.app — disabled text is exempt')
           : key === 'inverse' ? verdict(ratio(value, m.primary), 4.5, 'on primary')
           : verdict(ratio(value, m.background.app), 4.5, 'on background.app');
+      } else if (group === 'surface' && key === 'overlay') {
+        contrast = verdict(ratio(m.text.primary, value), 4.5, 'under text.primary');
       } else if (group === 'category') {
         contrast = verdict(ratio(m.text.primary, value), 4.5, 'under text.primary');
       } else if (!group && key === 'primary') {

@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.41.0] — 2026-12-10
+
+An opaque surface for what sits above the screen, so a dialog keeps its edges in dark mode (#130).
+
+### Added
+- **`surface.overlay`,** for dialogs, sheets and menus: `#FFFFFF` by day and `#1C1C1E` by night. It is opaque in both modes. The dark value is near the elevated grey iOS gives its own alerts.
+  - **In every output:** `--ij-color-surface-overlay`, TypeScript, `DesignTokens.Palette.Surface.overlay` in Swift and in Kotlin.
+  - **Why it is needed:** WODrounds on Android draws its "Cancel workout?" dialog with Compose's `AlertDialog`, which takes one opaque colour. In dark mode `surface.default` is the black of the screen and `surface.raised` is translucent, so the dialog's edges disappeared under the scrim.
+- **`validate.js` holds it:**
+  - opaque in both modes;
+  - text and the state colours at AA on it (the lowest are `text.tertiary` at 4.76:1 by day and `state.error` at 4.99:1 by night);
+  - by night it stands off `background.app` (0.23 in OKLab).
+- **The docs:**
+  - design.md's colour section;
+  - AGENTS.md has a "Dialogs, sheets and menus" recipe;
+  - the docs page shows the contrast of `text.primary` on it.
+
+### Who should move
+- **WODrounds on Android:** take `DesignTokens.kt` from v1.41.0, and fill its dialog with `DesignTokens.Palette.Surface.overlay` in place of the fill composited from `Border.subtle`.
+- **Everyone else: nobody.** iOS draws its own dialogs.
+
 ## [1.40.0] — 2026-12-10
 
 Whiskerling joins the registry on its App Store launch: its entry, its identity sheet and its store fragments (#126).
@@ -1661,6 +1682,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.41.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.41.0
 [1.40.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.40.0
 [1.39.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.1
 [1.39.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.0

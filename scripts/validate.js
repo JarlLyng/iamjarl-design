@@ -393,6 +393,34 @@ function validateNumerals(tokens) {
   else pass(`numerals ${vals.join(' / ')} ascend`);
 }
 
+// surface.overlay (#130) is what a dialog, a sheet or a menu is drawn on, above
+// the screen and its scrim. It must be opaque, because Compose's AlertDialog
+// takes one colour and a translucent one lets the page show through; the text
+// and the state colours must read on it; and in dark mode it must stand off the
+// black ground, or the dialog's edges disappear.
+function validateOverlay(tokens) {
+  console.log('\nOverlay surface:');
+  const over = (fg, bg) => { const f = parseColor(fg), b = parseColor(bg), a = f.a ?? 1;
+    return { r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a), a: 1 }; };
+  for (const mode of ['light', 'dark']) {
+    const m = tokens.tokens.colors.modes[mode];
+    const ov = m.surface?.overlay;
+    const c = parseColor(ov ?? '');
+    if (!c) { fail(`${mode}.surface.overlay is missing or not a colour`); continue; }
+    if ((c.a ?? 1) < 1) { fail(`${mode}.surface.overlay is translucent (${ov}); it must be opaque`); continue; }
+    const low = [['text.primary', m.text.primary], ['text.secondary', m.text.secondary], ['text.tertiary', m.text.tertiary],
+      ['state.success', m.state.success], ['state.warning', m.state.warning], ['state.error', m.state.error]]
+      .map(([k, v]) => [k, contrastRatio(over(v, ov), c)]).sort((x, y) => x[1] - y[1]);
+    if (low[0][1] < 4.5) fail(`${mode}: ${low[0][0]} is ${low[0][1].toFixed(2)}:1 on surface.overlay, below AA`);
+    else pass(`${mode}.surface.overlay ${ov}: opaque, text and state colours at AA on it (lowest ${low[0][0]} ${low[0][1].toFixed(2)}:1)`);
+    if (mode === 'dark') {
+      const d = deltaEOK(c, parseColor(m.background.app));
+      if (d < 0.1) fail(`dark.surface.overlay is ${d.toFixed(3)} from background.app in OKLab; a dialog would not stand off the screen`);
+      else pass(`dark.surface.overlay stands off background.app (OKLab ${d.toFixed(3)})`);
+    }
+  }
+}
+
 // The categorical fills (#112) exist to tell kinds of things apart at a glance,
 // so they must be told apart: from the colours that already mean something
 // (primary, which marks a selection, and the state colours, which mark a
@@ -706,6 +734,7 @@ function main() {
   validateStructure(tokens);
   validateContrast(tokens);
   validateCategories(tokens);
+  validateOverlay(tokens);
   validateApps(tokens);
 
   console.log();

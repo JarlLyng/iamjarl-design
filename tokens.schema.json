@@ -562,7 +562,8 @@
           "type": "object",
           "required": [
             "default",
-            "raised"
+            "raised",
+            "overlay"
           ],
           "properties": {
             "default": {
@@ -570,6 +571,10 @@
             },
             "raised": {
               "$ref": "#/$defs/color"
+            },
+            "overlay": {
+              "$ref": "#/$defs/color",
+              "description": "Opaque, for what sits above the screen: dialogs, sheets and menus (#130)."
             }
           }
         },
