@@ -1,6 +1,6 @@
-// IAMJARL Design Tokens v1.40.0: generated, do not edit
+// IAMJARL Design Tokens v1.41.0: generated, do not edit
 
-export const meta = {"name":"IAMJARL Design System","version":"1.40.0"} as const;
+export const meta = {"name":"IAMJARL Design System","version":"1.41.0"} as const;
 
 export const spacing = {"xs":4,"sm":8,"md":12,"lg":16,"xl":20,"xxl":24,"xxxl":32} as const;
 
@@ -82,7 +82,8 @@ export const colors = {
       },
       "surface": {
           "default": "#FFFFFF",
-          "raised": "rgba(0, 0, 0, 0.02)"
+          "raised": "rgba(0, 0, 0, 0.02)",
+          "overlay": "#FFFFFF"
       },
       "border": {
           "subtle": "rgba(0, 0, 0, 0.10)",
@@ -125,7 +126,8 @@ export const colors = {
       },
       "surface": {
           "default": "#000000",
-          "raised": "rgba(255, 255, 255, 0.03)"
+          "raised": "rgba(255, 255, 255, 0.03)",
+          "overlay": "#1C1C1E"
       },
       "border": {
           "subtle": "rgba(255, 255, 255, 0.12)",

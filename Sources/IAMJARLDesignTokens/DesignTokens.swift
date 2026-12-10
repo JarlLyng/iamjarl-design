@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - IAMJARL Design Tokens (SwiftUI)
 //
-// Auto-generated from tokens.json v1.40.0. Do not edit manually.
+// Auto-generated from tokens.json v1.41.0. Do not edit manually.
 // Run: node scripts/build.js
 //
 // Design DNA:
@@ -236,6 +236,7 @@ public enum DesignTokens {
       public enum Surface {
         public static let `default` = Color(hex: "#FFFFFF")
         public static let raised = Color(rgba: "rgba(0, 0, 0, 0.02)")
+        public static let overlay = Color(hex: "#FFFFFF")
       }
 
       public enum Border {
@@ -283,6 +284,7 @@ public enum DesignTokens {
       public enum Surface {
         public static let `default` = Color(hex: "#000000")
         public static let raised = Color(rgba: "rgba(255, 255, 255, 0.03)")
+        public static let overlay = Color(hex: "#1C1C1E")
       }
 
       public enum Border {
@@ -430,6 +432,7 @@ public enum DesignTokens {
     public enum Surface {
       public static let `default` = DesignTokens.adaptive(light: ColorToken.Light.Surface.`default`, dark: ColorToken.Dark.Surface.`default`)
       public static let raised = DesignTokens.adaptive(light: ColorToken.Light.Surface.raised, dark: ColorToken.Dark.Surface.raised)
+      public static let overlay = DesignTokens.adaptive(light: ColorToken.Light.Surface.overlay, dark: ColorToken.Dark.Surface.overlay)
     }
 
     public enum Border {

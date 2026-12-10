@@ -1,4 +1,4 @@
-# IAMJARL Design System (v1.40.0)
+# IAMJARL Design System (v1.41.0)
 
 This document defines a shared visual DNA across all IAMJARL apps and web projects.
 Use together with `tokens.json` (single source of truth).
@@ -15,6 +15,10 @@ Use together with `tokens.json` (single source of truth).
   - Dark:  #D0FF00 (hover #B8E000, pressed #A0C400)
   - `primarySubtle` is a low-alpha tint for selected/active backgrounds.
 - UI uses subtle translucent backgrounds (muted/card) instead of heavy borders.
+- What sits above the screen (a dialog, a sheet, a menu) is drawn on `surface.overlay` (#130).
+  - **Opaque:** `#FFFFFF` by day and `#1C1C1E` by night, near the elevated grey iOS gives its own alerts.
+  - **Why not the other surfaces:** the translucent ones would let the page show through, and in dark mode `surface.default` is the black of the screen, so a dialog's edges would disappear.
+  - **Text and the state colours** read on it at AA, and the validator holds both.
 - States are consistent across all products:
   - Success: #4CAF50
   - Error:   #D70015

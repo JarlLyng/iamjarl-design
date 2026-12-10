@@ -206,6 +206,7 @@ const theme = colors[scheme]; // theme.primary, theme.text.primary, etc.
 - **Destructive button**: bg=`error`, text=`onError`
 - **Inline validation text**: color=`state.error` / `state.success` / `state.warning` (mode-aware)
 - **Cards**: bg=`background.card`, border=`border.subtle`, radius=`lg`
+- **Dialogs, sheets and menus**: bg=`surface.overlay` (opaque in both modes), text=`text.primary`, radius=`lg`, shadow=`lg`. Never a translucent surface: the page would show through
 
 ## Updating the design system
 
