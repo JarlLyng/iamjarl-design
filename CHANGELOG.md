@@ -23,7 +23,7 @@ The copy script pastes a translated page's footer in its own language (#141).
   - an Apple TV icon is its own `.brandassets`, with the flat ground and the motif as separate layers.
 
 ### Who should move
-- **A site with translated pages that uses the copy script:** take v1.42.1 with `--self` first, then the usual line. Its Danish, Norwegian and other footers then come in their own language. That is Whiskerling, Walkful, Wean Nicotine, WODrounds and Edwell.
+- **A site with translated pages that uses the copy script:** take v1.42.1 with `--self` first, then the usual line. Its Danish, Norwegian and other footers then come in their own language. Today that is Whiskerling (JarlLyng/whiskerling#70).
 - **Everyone else: nobody.**
 
 ## [1.42.0] — 2026-12-22
