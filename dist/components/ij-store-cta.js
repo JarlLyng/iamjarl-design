@@ -1,4 +1,4 @@
-// IAMJARL <ij-store-cta> v1.43.0: generated, do not edit
+// IAMJARL <ij-store-cta> v1.43.1: generated, do not edit
 // Sources: components/store.js, components/ij-store-cta.js, apps.json, badges/
 
 const REGISTRY = {
@@ -82,7 +82,7 @@ const REGISTRY = {
       "store": {
         "platform": "app-store",
         "id": "6758867485",
-        "minOS": "15.1",
+        "minOS": "16.4",
         "price": {
           "us": "$2.99",
           "dk": "29,00 kr",

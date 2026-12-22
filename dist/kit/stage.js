@@ -1,4 +1,4 @@
-// IAMJARL marketing kit v1.43.0: generated from kit/stage.js, do not edit
+// IAMJARL marketing kit v1.43.1: generated from kit/stage.js, do not edit
 // The first screen's scene (#147): when it runs, and the button that stops it.
 //
 //   .ij-stage            the hero with a scene behind its words

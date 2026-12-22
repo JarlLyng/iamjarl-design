@@ -887,6 +887,15 @@ check('the kit\'s scenes: at most two a page, none in the hero, every photo deco
   }) && /class="ij-scene"/.test(pages[0]) && /grayscale\(1\)/.test(scene) && !/animation|transition|background-attachment/.test(scene) &&
     (scene.match(/transform:[^;]*/g) ?? []).every(t => t === 'transform: scaleX(-1)');
 })());
+// The examples' store facts are the registry's (#135): Wean's kept iOS 15.1
+// after apps.json was corrected, since an example is written by hand.
+const kitFacts = fs.readdirSync(path.join(ROOT, 'kit')).filter(f => f.endsWith('.html')).flatMap(f =>
+  [...read(`kit/${f}`).matchAll(/data-ij-store="([^"]+)" data-ij-store-locale="([^"]+)"[\s\S]*?<p class="ij-store-facts">([^<]*)<\/p>/g)]
+    .map(([, app, locale, facts]) => ({ f, facts, want: read(`dist/store/${app}.${locale}.html`).match(/<p class="ij-store-facts">([^<]*)<\/p>/)?.[1] })));
+check(`every store button in the kit's examples states the registry's facts (${kitFacts.length})`,
+  kitFacts.length === fs.readdirSync(path.join(ROOT, 'kit')).filter(f => f.endsWith('.html')).reduce((n, f) => n + (read(`kit/${f}`).match(/class="ij-store-facts"/g) ?? []).length, 0) &&
+  kitFacts.length > 0 && kitFacts.every(k => k.facts === k.want), kitFacts.filter(k => k.facts !== k.want).map(k => `${k.f}: "${k.facts}", not "${k.want}"`).join('; '));
+
 // The stage (#147): the one scene that may stand on the first screen, in colour
 // and moving. One a page and first in it; the still served first, at once and
 // decorative; the words before the controls; and a stop button served hidden

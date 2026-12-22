@@ -71,7 +71,7 @@ Or in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.43.0")
+    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.43.1")
 ]
 ```
 
@@ -123,7 +123,7 @@ it pins (#128). There is nothing to sign in to: a fresh checkout and an app's CI
 GitHub as anyone can.
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/kotlin/DesignTokens.kt \
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.1/dist/kotlin/DesignTokens.kt \
   -o app/src/main/java/com/iamjarl/design/DesignTokens.kt
 ```
 
@@ -172,7 +172,7 @@ does in SwiftUI.
 ### React web (npm)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.43.0
+npm install github:jarllyng/iamjarl-design#v1.43.1
 ```
 
 Pin the tag, as above. To upgrade, change the tag and install again: `npm update` doesn't move a
@@ -212,7 +212,7 @@ const theme = colors.light;
 ### Expo / React Native
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.43.0
+npm install github:jarllyng/iamjarl-design#v1.43.1
 ```
 
 ```typescript
@@ -232,7 +232,7 @@ const theme = useTheme();
 ### Chrome extension (Manifest V3)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.43.0
+npm install github:jarllyng/iamjarl-design#v1.43.1
 ```
 
 **Popup, options page, side panel:** link the standard CSS file:
@@ -311,7 +311,7 @@ every site instead of nine hand-kept lists. Works in any page, with no build ste
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-footer.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-footer.js"></script>
 
 <ij-footer app="tonvault" tagline="An IAMJARL app. Pay once, own it.">
   <a slot="links" href="/privacy">Privacy</a>
@@ -368,7 +368,7 @@ live site.
 | Needs `integrity`? | worth keeping: the same hashes | no: nothing crosses an origin | yes, worth it |
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.43.0
+npm install github:jarllyng/iamjarl-design#v1.43.1
 ```
 
 ```js
@@ -404,12 +404,12 @@ It needs Node 18 or later and the system's `tar`, and nothing else. It downloads
 
 ```bash
 # Once: keep the script in the site's repo, checked against the tag's own hash.
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/sri.json | grep '"dist/vendor.mjs"'
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.1/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.1/dist/sri.json | grep '"dist/vendor.mjs"'
 echo "sha384-$(openssl dgst -sha384 -binary scripts/iamjarl-vendor.mjs | openssl base64 -A)"
 
 # Each release: your pages under docs/, the copy at /assets/iamjarl-design@vX.Y.Z/.
-node scripts/iamjarl-vendor.mjs v1.43.0 --root docs
+node scripts/iamjarl-vendor.mjs v1.43.1 --root docs
 ```
 
 - **Check mode:** `--check` writes nothing and exits 1 if anything would change, which suits a site's CI.
@@ -421,10 +421,10 @@ node scripts/iamjarl-vendor.mjs v1.43.0 --root docs
 ```bash
 # 1. The release, from GitHub's own archive of the tag, into a scratch folder.
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.1.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 
 # 2. The files your page loads, in the same layout, so the font sheet still finds its font.
-DEST=assets/iamjarl-design@v1.43.0
+DEST=assets/iamjarl-design@v1.43.1
 mkdir -p "$DEST"
 #    The licences travel with them: OFL-1.1 asks for the face's beside its font, and MIT for the rest.
 #    The store fragments' badges come from here too: take the ones your fragments name.
@@ -446,7 +446,7 @@ git add "$DEST"
   git check-ignore -v $(find "$DEST" -type f)
 ```
 
-Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.43.0/dist/…`.
+Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.43.1/dist/…`.
 Keep the version in the folder's name, so a bump is a new folder and a changed link, never a file
 edited in place. Take only what your page loads, and the badges your store fragments name.
 
@@ -470,23 +470,23 @@ build time and regenerate every release &mdash; copy them from here, never from 
 <!-- SRI:BEGIN -->
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/css/tokens.css"
-  integrity="sha384-HQYViwLQWano/H1HhnCamQyher+IvAXiQc9zuX5v/xyzuh68m0LjvqXAnrTqchkt"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/css/tokens.css"
+  integrity="sha384-vZ1jRs12lzEhwkC0n2y+Ik7iqLYnLqyu3DRrvwSFKtvhrD1FKs/4b52GeRDBRERc"
   crossorigin="anonymous">
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-footer.js"
-  integrity="sha384-H9jczYLPDfOKTUFJnk5dVjWrt+ADkbuvctXW+gsiNcU/bp4OXlMk+Q5AXDT2gYAO"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-footer.js"
+  integrity="sha384-MFlLRtNWavAoEsX6dIXKvaiir0ruOfxucvzJIyCDnGUAs7XVvE39n68CGTJ5pEgo"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-nav.js"
-  integrity="sha384-p7hbVi7Kymnd6FChF9oKXG/g3VSRw1IhriBynrSsPC34wM76PT1Sg3N3Bb5JhkOB"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-nav.js"
+  integrity="sha384-6fELDfHCoF42KvUAVEb4bimrfrB0OLNv2WfLUqYK8yCHt7S/kKdcPY1BJuiZj4nL"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-store-cta.js"
-  integrity="sha384-/bbObX5E9fi7YwE/7Wan8uc+POZ6yWH6MjoFDX0Wa90SW0jz2SlcDuCsqeVEq3ai"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-store-cta.js"
+  integrity="sha384-j08fEm7cdMNGN6zi4FuwsR2KlTMIbBhAUadCYH2kmR26r+sgR1lUOBa3LcGD32vl"
   crossorigin="anonymous"></script>
 ```
 <!-- SRI:END -->
@@ -518,7 +518,7 @@ The component builds the cross-links at runtime, so crawlers that do not execute
 pre-rendered fragment for your app and the component will slot it instead of regenerating:
 
 ```bash
-curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/footers/botlens.html
+curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/footers/botlens.html
 ```
 
 ```html
@@ -585,7 +585,7 @@ it supplies the landmark, the sticky translucent bar, the phone layout and the k
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-nav.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-nav.js"></script>
 
 <ij-nav>
   <a slot="brand" href="/">Echolume</a>
@@ -830,7 +830,7 @@ reuse. Left empty, the element renders the fragment itself from the registry, wh
 without a build step, but crawlers will not see that copy:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-store-cta.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/components/ij-store-cta.js"></script>
 <ij-store-cta app="wodrounds" placement="midpage" tone="white">…fragment…</ij-store-cta>
 ```
 
@@ -869,7 +869,7 @@ JavaScript. See the nine live demos: [Walkful](https://jarllyng.github.io/iamjar
 <link rel="stylesheet" href="…/dist/identity/<app>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet" href="…/dist/fonts/<face>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/kit.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/kit/kit.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 
 <body class="ij-page">
@@ -1081,7 +1081,7 @@ signals. The photo and the drawing are your site's.
   </div>
 </section>
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/stage.js"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/kit/stage.js"
   integrity="<from sri.json>" crossorigin="anonymous"></script>
 ```
 
@@ -1111,7 +1111,7 @@ dependencies), loaded after the page; nothing waits for it:
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/kit.js"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/kit/kit.js"
   integrity="<from sri.json>" crossorigin="anonymous"></script>
 ```
 
@@ -1175,7 +1175,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 ```html
 <!-- tokens.css first, from the SRI block above, then the identity sheet -->
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/identity/<app>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/identity/<app>.css"
   integrity="<from sri.json, see below>"
   crossorigin="anonymous">
 ```
@@ -1184,7 +1184,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 yours:
 
 ```bash
-curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/sri.json | grep 'identity/<app>.css'
+curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/sri.json | grep 'identity/<app>.css'
 ```
 
 Each sheet carries the version in its header, so its hash changes every release. Move the tag and
@@ -1219,7 +1219,7 @@ Giving it `"scheme": "dark"` makes the class unnecessary.
 
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/fonts/<face>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.1/dist/fonts/<face>.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 ```
 
@@ -1242,7 +1242,7 @@ Each app's icon, as an Icon Composer document for Xcode 27 (#124).
 
 ```bash
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.1.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 rm -rf "<App>/AppIcon.icon" && cp -R "$SRC/dist/icons/<app>.icon" "<App>/AppIcon.icon"
 ```
 
