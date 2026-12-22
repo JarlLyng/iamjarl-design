@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.42.1] — 2026-12-22
+
+The copy script pastes a translated page's footer in its own language (#141).
+
+### Fixed
+- **`dist/vendor.mjs` pasted the English cross-links on every page.**
+  - **The bug:** it chose the footer's file by the app alone, so a Danish page got `<app>.html` and its last link read "All projects", not "Alle projekter". `--check` also failed on a Danish page that carried the right Danish file.
+  - **The fix:** it now reads the footer's language as `<ij-footer>` does: the nearest `lang`, on the footer or round it, else `<html lang>`. It pastes `<app>.<lang>.html` when the release has one, else `<app>.html`.
+  - **Norwegian:** a page in `no`, `nb` or `nn` finds the store's Norwegian file, whichever of `no` and `nb` it is.
+  - **Found in:** Whiskerling's Danish pages (JarlLyng/whiskerling#55). They can now keep the generated comment and leave the links to the script.
+- **A test:** the copy script's end-to-end test has a Danish page, a Norwegian page marked `nb-NO`, a Danish section in an English page and an English page. The test fails on the old script.
+
+### Changed
+- **`design.md`'s App icons rule** says what it lacked against Apple's page (#144):
+  - an Apple Watch icon never has a black ground;
+  - an Apple TV icon is its own `.brandassets`, with the flat ground and the motif as separate layers.
+
+### Who should move
+- **A site with translated pages that uses the copy script:** take v1.42.1 with `--self` first, then the usual line. Its Danish, Norwegian and other footers then come in their own language. That is Whiskerling, Walkful, Wean Nicotine, WODrounds and Edwell.
+- **Everyone else: nobody.**
+
 ## [1.42.0] — 2026-12-22
 
 BotLens and PageLens join the icon style: a Chrome family, and the finished files a Chrome extension needs (#142).
@@ -1715,6 +1736,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.42.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.1
 [1.42.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.0
 [1.41.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.41.0
 [1.40.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.40.0

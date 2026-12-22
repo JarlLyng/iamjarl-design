@@ -1457,12 +1457,34 @@ check('every install pin in the README is the current version',
   ${hero}
 </body></html>
 `);
+  // Footers in four languages (#141), each with an old English set of links:
+  // the script must paste each page's own language, and keep it in --check.
+  const staleLinks = id => read(`dist/footers/${id}.html`).replace(/design system v[\d.]+/, 'design system v1.30.0');
+  const footerPage = (lang, id, wrap = '') => `<!doctype html><html lang="${lang}"><head></head><body>
+${wrap ? `<section lang="${wrap}">` : ''}<ij-footer app="${id}">
+  ${staleLinks(id).trimEnd().split('\n').join('\n  ')}
+</ij-footer>${wrap ? '</section>' : ''}
+</body></html>
+`;
+  const footerPages = { 'da/index.html': ['da', 'walkful'], 'no/index.html': ['nb-NO', 'wean-nicotine'], 'mixed.html': ['en', 'walkful', 'da'], 'en/index.html': ['en', 'walkful'] };
+  for (const [file, [lang, id, wrap]] of Object.entries(footerPages)) {
+    fs.mkdirSync(path.dirname(path.join(docs, file)), { recursive: true });
+    fs.writeFileSync(path.join(docs, file), footerPage(lang, id, wrap));
+  }
   const run = (...extra) => { try { return { code: 0, out: execFileSync('node', [path.join(ROOT, 'dist/vendor.mjs'), v, '--root', docs, '--from', ROOT, ...extra], { cwd: site, stdio: ['ignore', 'pipe', 'pipe'] }).toString() }; }
     catch (e) { return { code: e.status, out: `${e.stdout}${e.stderr}` }; } };
   const before = run('--check', '--no-git');
   const done = run('--no-git');
   const after = run('--check', '--no-git');
   const page = fs.readFileSync(path.join(docs, 'index.html'), 'utf-8');
+  const footerOn = file => fs.readFileSync(path.join(docs, file), 'utf-8');
+  const holds = (file, fragment) => footerOn(file).includes(read(fragment).trimEnd().split('\n').join('\n  '));
+  check('the copy script pastes the cross-links in the page\'s language: Danish, Norwegian by its alias, a Danish section, and English (#141)',
+    holds('da/index.html', 'dist/footers/walkful.da.html') && footerOn('da/index.html').includes('Alle projekter') &&
+    holds('no/index.html', 'dist/footers/wean-nicotine.no.html') &&
+    holds('mixed.html', 'dist/footers/walkful.da.html') &&
+    holds('en/index.html', 'dist/footers/walkful.html') && !footerOn('en/index.html').includes('Alle projekter'),
+    Object.keys(footerPages).map(f => `${f}: ${(footerOn(f).match(/cross-links for [^:]*/) || [''])[0]}`).join('; '));
   const copyDir = path.join(docs, 'assets', `iamjarl-design@${v}`);
   const links = [...page.matchAll(/(?:href|src)="(\/assets\/iamjarl-design@v[\d.]+\/(dist\/[^"]+))"[^>]*?integrity="([^"]+)"/g)];
   const face = JSON.parse(read('tokens.json')).brand.typography.display.mono.file;
