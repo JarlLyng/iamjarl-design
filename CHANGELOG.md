@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.44.0] — 2026-12-23
+
+It's chopped, yo! joins the registry, so its site can use the shared footer before the app is out (#138).
+
+### Added
+- **It's chopped, yo!** in `apps.json`, for iPhone, iPad and Android, among the music apps. `<ij-footer app="its-chopped-yo">` works, and its cross-links are in `dist/footers/its-chopped-yo.html`.
+- **A status, `upcoming`,** for an app whose site is up before the app is in a store. Its own footer is complete, no other site links to it, and `validate.js` refuses store facts on it. It becomes `shipped` when it is in a store, and the other music sites link to it from the release after.
+
+### Fixed
+- **The README on thin categories:** it said they are topped up with the newest apps. They get the apps the fewest footers link to, as they have since 1.9.0.
+
+### Who should move
+- **It's chopped, yo!:** take v1.44.0 when the site swaps its plain footer for `<ij-footer>`.
+- **Everyone else: nobody.** Every other site's cross-links are unchanged.
+
 ## [1.43.1] — 2026-12-23
 
 Wean Nicotine's store button says the iOS version the App Store says (#135).
@@ -1783,6 +1798,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.44.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.44.0
 [1.43.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.1
 [1.43.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.0
 [1.42.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.1

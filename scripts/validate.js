@@ -541,7 +541,10 @@ function validateApps(tokensRef) {
 
     if (!a.name) problems.push(`${a.id}: missing name`);
     if (!/^https:\/\/[^\s"']+$/.test(a.url ?? '')) problems.push(`${a.id}: url must be https`);
-    if (!['shipped', 'side-project'].includes(a.status)) problems.push(`${a.id}: unknown status "${a.status}"`);
+    if (!['shipped', 'upcoming', 'side-project'].includes(a.status)) problems.push(`${a.id}: unknown status "${a.status}"`);
+    // Store facts are checked against the App Store every week and printed on
+    // buttons, so they arrive with the listing, when the app becomes shipped.
+    if (a.status === 'upcoming' && a.store) problems.push(`${a.id}: an upcoming app has no store yet; set it to "shipped" when it is in one`);
 
     // An app is either in a known category or marked always — never neither,
     // or it can never be selected and silently disappears from every footer.

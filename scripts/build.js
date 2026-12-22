@@ -1801,7 +1801,8 @@ async function generateFooterFragments(tokens) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const out = [];
-  for (const app of registry.apps.filter(a => a.status === 'shipped')) {
+  // An upcoming app's site is up before the app is, and needs its own footer (#138).
+  for (const app of registry.apps.filter(a => ['shipped', 'upcoming'].includes(a.status))) {
     const { links } = selectLinks(registry, app.id);
     // One per language the app's store page is in (#80): the portfolio link is
     // a phrase, "All projects", and a Danish page says it in Danish. English
