@@ -49,7 +49,7 @@ Built by `scripts/build.js` and committed, so a tag holds exactly what it ships:
 - `dist/identity/<app>.css`: each app site's identity (ground, text, accent, face).
 - `dist/icons/<app>.icon`: each app's icon, as an Icon Composer document.
 - `dist/fonts/<face>.css`: one `@font-face` sheet per face, pointing at the woff2 in `fonts/`.
-- `dist/kit/`: the marketing kit (`kit.css`, `kit.js`) and its build-time helpers (`loose.js`, `wave.js`).
+- `dist/kit/`: the marketing kit (`kit.css`, `kit.js`, and `stage.js` for a scene on the first screen) and its build-time helpers (`loose.js`, `wave.js`).
 - `dist/drawings/`, `dist/scenes/`: the drawings and the photo scenes' lines.
 - `dist/vendor.mjs`: the copy script, as a site keeps it.
 - `dist/sri.json`: the integrity hash of every file a page loads by URL.
@@ -71,7 +71,7 @@ Or in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.42.1")
+    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.43.0")
 ]
 ```
 
@@ -123,7 +123,7 @@ it pins (#128). There is nothing to sign in to: a fresh checkout and an app's CI
 GitHub as anyone can.
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.42.1/dist/kotlin/DesignTokens.kt \
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/kotlin/DesignTokens.kt \
   -o app/src/main/java/com/iamjarl/design/DesignTokens.kt
 ```
 
@@ -172,7 +172,7 @@ does in SwiftUI.
 ### React web (npm)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.42.1
+npm install github:jarllyng/iamjarl-design#v1.43.0
 ```
 
 Pin the tag, as above. To upgrade, change the tag and install again: `npm update` doesn't move a
@@ -212,7 +212,7 @@ const theme = colors.light;
 ### Expo / React Native
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.42.1
+npm install github:jarllyng/iamjarl-design#v1.43.0
 ```
 
 ```typescript
@@ -232,7 +232,7 @@ const theme = useTheme();
 ### Chrome extension (Manifest V3)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.42.1
+npm install github:jarllyng/iamjarl-design#v1.43.0
 ```
 
 **Popup, options page, side panel:** link the standard CSS file:
@@ -311,7 +311,7 @@ every site instead of nine hand-kept lists. Works in any page, with no build ste
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-footer.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-footer.js"></script>
 
 <ij-footer app="tonvault" tagline="An IAMJARL app. Pay once, own it.">
   <a slot="links" href="/privacy">Privacy</a>
@@ -368,7 +368,7 @@ live site.
 | Needs `integrity`? | worth keeping: the same hashes | no: nothing crosses an origin | yes, worth it |
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.42.1
+npm install github:jarllyng/iamjarl-design#v1.43.0
 ```
 
 ```js
@@ -404,12 +404,12 @@ It needs Node 18 or later and the system's `tar`, and nothing else. It downloads
 
 ```bash
 # Once: keep the script in the site's repo, checked against the tag's own hash.
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.42.1/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.42.1/dist/sri.json | grep '"dist/vendor.mjs"'
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.43.0/dist/sri.json | grep '"dist/vendor.mjs"'
 echo "sha384-$(openssl dgst -sha384 -binary scripts/iamjarl-vendor.mjs | openssl base64 -A)"
 
 # Each release: your pages under docs/, the copy at /assets/iamjarl-design@vX.Y.Z/.
-node scripts/iamjarl-vendor.mjs v1.42.1 --root docs
+node scripts/iamjarl-vendor.mjs v1.43.0 --root docs
 ```
 
 - **Check mode:** `--check` writes nothing and exits 1 if anything would change, which suits a site's CI.
@@ -421,10 +421,10 @@ node scripts/iamjarl-vendor.mjs v1.42.1 --root docs
 ```bash
 # 1. The release, from GitHub's own archive of the tag, into a scratch folder.
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.42.1.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 
 # 2. The files your page loads, in the same layout, so the font sheet still finds its font.
-DEST=assets/iamjarl-design@v1.42.1
+DEST=assets/iamjarl-design@v1.43.0
 mkdir -p "$DEST"
 #    The licences travel with them: OFL-1.1 asks for the face's beside its font, and MIT for the rest.
 #    The store fragments' badges come from here too: take the ones your fragments name.
@@ -446,7 +446,7 @@ git add "$DEST"
   git check-ignore -v $(find "$DEST" -type f)
 ```
 
-Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.42.1/dist/…`.
+Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.43.0/dist/…`.
 Keep the version in the folder's name, so a bump is a new folder and a changed link, never a file
 edited in place. Take only what your page loads, and the badges your store fragments name.
 
@@ -470,23 +470,23 @@ build time and regenerate every release &mdash; copy them from here, never from 
 <!-- SRI:BEGIN -->
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/css/tokens.css"
-  integrity="sha384-zQhJwenP9tejo9wuzKh8Ds46Clmzus3S2o10eiXH3bCI1BQWe5h77cyuxStoQhIh"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/css/tokens.css"
+  integrity="sha384-HQYViwLQWano/H1HhnCamQyher+IvAXiQc9zuX5v/xyzuh68m0LjvqXAnrTqchkt"
   crossorigin="anonymous">
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-footer.js"
-  integrity="sha384-jXHsdnSl01s7XcmhQNMhnNUzKFprvH8Z23958B7dguV6yO72lXr5zhQTWGQTaLTd"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-footer.js"
+  integrity="sha384-H9jczYLPDfOKTUFJnk5dVjWrt+ADkbuvctXW+gsiNcU/bp4OXlMk+Q5AXDT2gYAO"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-nav.js"
-  integrity="sha384-qorYIn0efzf7hjSmz5DnRjt56HBoMhft4JRPadOed0Vx2cdUpQA72WfhU/pR9FYc"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-nav.js"
+  integrity="sha384-p7hbVi7Kymnd6FChF9oKXG/g3VSRw1IhriBynrSsPC34wM76PT1Sg3N3Bb5JhkOB"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-store-cta.js"
-  integrity="sha384-o9gvroaOe/ULfD+Tm3jm6b+s9arpd8083bRyDR4dDbFd1/FSFSTRNWVhhsPen/qZ"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-store-cta.js"
+  integrity="sha384-/bbObX5E9fi7YwE/7Wan8uc+POZ6yWH6MjoFDX0Wa90SW0jz2SlcDuCsqeVEq3ai"
   crossorigin="anonymous"></script>
 ```
 <!-- SRI:END -->
@@ -518,7 +518,7 @@ The component builds the cross-links at runtime, so crawlers that do not execute
 pre-rendered fragment for your app and the component will slot it instead of regenerating:
 
 ```bash
-curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/footers/botlens.html
+curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/footers/botlens.html
 ```
 
 ```html
@@ -585,7 +585,7 @@ it supplies the landmark, the sticky translucent bar, the phone layout and the k
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-nav.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-nav.js"></script>
 
 <ij-nav>
   <a slot="brand" href="/">Echolume</a>
@@ -830,7 +830,7 @@ reuse. Left empty, the element renders the fragment itself from the registry, wh
 without a build step, but crawlers will not see that copy:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/components/ij-store-cta.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/components/ij-store-cta.js"></script>
 <ij-store-cta app="wodrounds" placement="midpage" tone="white">…fragment…</ij-store-cta>
 ```
 
@@ -854,11 +854,12 @@ one issue here if they differ.
 Sections an app site composes, in plain HTML with these classes (#65). Every colour comes from
 `tokens.css` and your identity sheet, and every size from the marketing scale (`--ij-mkt-*`), so the
 same markup is Walkful's sand and magenta or a cool grey-blue. Each section reads in full without
-JavaScript. See the eight live demos: [Walkful](https://jarllyng.github.io/iamjarl-design/kit/walkful.html),
+JavaScript. See the nine live demos: [Walkful](https://jarllyng.github.io/iamjarl-design/kit/walkful.html),
 [Wean](https://jarllyng.github.io/iamjarl-design/kit/wean.html),
 [Anvil Workout](https://jarllyng.github.io/iamjarl-design/kit/anvil-workout.html),
 [TrimrPix for iOS](https://jarllyng.github.io/iamjarl-design/kit/trimrpix-ios.html) and, dark,
 [WODrounds](https://jarllyng.github.io/iamjarl-design/kit/wodrounds.html), and for Mac apps,
+[Echolume](https://jarllyng.github.io/iamjarl-design/kit/echolume.html), dark, with a scene on its first screen,
 [It's mono](https://jarllyng.github.io/iamjarl-design/kit/its-mono-yo.html), dark,
 [TonVault](https://jarllyng.github.io/iamjarl-design/kit/tonvault.html) and
 [TrimrPix](https://jarllyng.github.io/iamjarl-design/kit/trimrpix.html), light.
@@ -868,7 +869,7 @@ JavaScript. See the eight live demos: [Walkful](https://jarllyng.github.io/iamja
 <link rel="stylesheet" href="…/dist/identity/<app>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet" href="…/dist/fonts/<face>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/kit/kit.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/kit.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 
 <body class="ij-page">
@@ -891,6 +892,10 @@ JavaScript. See the eight live demos: [Walkful](https://jarllyng.github.io/iamja
 | Section | Classes | Without JavaScript |
 | --- | --- | --- |
 | Hero, split or centred | `.ij-hero--split`, `.ij-hero--centred`, `.ij-hero__text`, `.ij-hero__media` | Complete |
+| A scene on the first screen | `.ij-stage` on the hero, `.ij-stage__scene`, `.ij-stage__still`, `.ij-stage__live`, `.ij-stage__controls`, `.ij-stage__toggle` | The still, with no button |
+| A button for the page's own controls | `.ij-button`, and `.ij-buttons` round a set, with `aria-pressed` on each | Complete; serve it `hidden` if it needs a script |
+| A clip with its sound | `.ij-clip`: a `figure` with `<video controls preload="none" poster>` and a `figcaption` | Complete |
+| Many stills, one name each | `.ij-stills`, `.ij-still` | Complete |
 | The phone, straight | `.ij-phone`, `.ij-phone__screen`, `.ij-phone__frame`, `.ij-phone--drawn` | Complete |
 | Apple TV and Watch | `.ij-tv`, `.ij-tv__screen`, `.ij-watch`, `.ij-watch__screen` | Complete |
 | A Mac window | `.ij-window` around the capture's `<img>` or `<video class="ij-loop">` | Complete; the video shows its poster |
@@ -917,7 +922,7 @@ link rule leaves it alone, and a page's own skip link under that rule came out l
 
 Type roles: `.ij-display`, `.ij-headline`, `.ij-title`, `.ij-lede`, `.ij-small`, `.ij-numeral`,
 `.ij-wordmark`. Layout: `.ij-container`, `.ij-section`, `.ij-section--band` (a section on the card
-colour), `.ij-measure`, `.ij-stack`. Seven hooks, listed with their defaults in [`hooks.json`](hooks.json) and in `dist/hooks.json`, which a check for counterfeit tokens can read (#80): `--ij-phone-width`, `--ij-tv-width`, `--ij-watch-width` and `--ij-window-width`; `--ij-scene-height`, a photo band's height; `--ij-display-weight`, for a face
+colour), `.ij-measure`, `.ij-stack`. Eight hooks, listed with their defaults in [`hooks.json`](hooks.json) and in `dist/hooks.json`, which a check for counterfeit tokens can read (#80): `--ij-phone-width`, `--ij-tv-width`, `--ij-watch-width` and `--ij-window-width`; `--ij-scene-height`, a photo band's height; `--ij-stage-height`, the first screen's when it has a scene; `--ij-display-weight`, for a face
 whose regular weight reads too light (the kit never synthesises bold, since a face like Young Serif has
 only one); and `--ij-wordmark-em`, the closing wordmark's width in em. The wordmark grows to the scale's
 size but never past its column, which a long name or a wide face would otherwise run over: set it to
@@ -1032,8 +1037,8 @@ black one under a light site.
 </section>
 ```
 
-Never in the hero, where the product is the picture; at most two on a page; loaded lazily; and nothing
-moves. The photos are your site's, not this repo's. A photo of people is a cropped body shot with no face
+For below the first screen, whose own scene is `.ij-stage` (next); at most two on a page; loaded lazily;
+and nothing moves. The photos are your site's, not this repo's. A photo of people is a cropped body shot with no face
 and no brand, under a licence that allows commercial use. Set `object-position` to keep the subject in
 frame.
 
@@ -1054,12 +1059,59 @@ the line to run the other way. Wean's waterline must fall from left to right, an
 </div>
 ```
 
-**Two things move, from `dist/kit/kit.js`.** One small module of the system's own (3 KB, no
+**A scene on the first screen** (#147). `.ij-stage` on the hero puts one scene of your site's own behind
+the words: a photo in colour, graded to your ground, and, when your app's job is something that moves, a
+live layer over it. The kit supplies the ground, the scrim, the order on a phone, the button and the
+signals. The photo and the drawing are your site's.
+
+```html
+<section class="ij-hero ij-stage" id="hero">
+  <div class="ij-stage__scene" aria-hidden="true">
+    <img class="ij-stage__still" src="club-1200.jpg" srcset="club-800.jpg 800w, club-1600.jpg 1600w" sizes="100vw"
+      width="1600" height="1067" alt="" fetchpriority="high">
+    <canvas class="ij-stage__live"></canvas>
+  </div>
+  <div class="ij-container">
+    <div class="ij-hero__text">…the h1, the line, the store fragment…</div>
+    <div class="ij-stage__controls">
+      <p>What is moving, in a few words.</p>
+      <button class="ij-button ij-stage__toggle" type="button" hidden
+        data-stop="Stop the visuals" data-play="Play the visuals">Stop the visuals</button>
+    </div>
+  </div>
+</section>
+<script type="module"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/stage.js"
+  integrity="<from sri.json>" crossorigin="anonymous"></script>
+```
+
+Your canvas listens first, then says it is ready:
+
+```js
+stage.addEventListener('ij-stage-start', () => { /* start drawing */ });
+stage.addEventListener('ij-stage-stop', () => { /* stop, and silence any sound */ });
+canvas.dataset.ready = '';   // remove it again if the context is lost, and the still comes back
+```
+
+- **It runs** only on screen, in a visible tab and until the visitor stops it. A muted
+  `<video class="ij-stage__live" muted loop playsinline preload="none">` works too, and needs no script of yours.
+- **The still is the whole scene** without JavaScript, when the canvas never says it is ready, and under
+  reduce motion, where the button offers to play instead.
+- **The button is required.** The scene starts by itself, so it needs a way to stop (WCAG 2.2.2). Without
+  `.ij-stage__toggle` the module leaves the still and says so in the console. Never flash more than three
+  times a second (WCAG 2.3.1).
+- **The words** are at AA over any picture: the browser tests paint the scene all white under a dark site and
+  all black under a light one. Past the words the scene is shown as it is.
+- **More layers**, such as the photo's foreground again in front of the light, go in `.ij-stage__scene`; each
+  fills it. [Echolume's example](kit/echolume.html) does that.
+- **A photo and nothing moving:** leave out the live layer, the button and the module.
+
+**Two things move further down, from `dist/kit/kit.js`.** One small module of the system's own (3 KB, no
 dependencies), loaded after the page; nothing waits for it:
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/kit/kit.js"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/kit/kit.js"
   integrity="<from sri.json>" crossorigin="anonymous"></script>
 ```
 
@@ -1082,7 +1134,7 @@ dependencies), loaded after the page; nothing waits for it:
   in the middle. The texts are never dimmed. On a phone, under reduce motion, or without the module,
   the screens sit in a row.
 
-Nothing else animates, and nothing animates in. There is no motion library: the crossfade is CSS
+Beyond these and the first screen's scene nothing animates, and nothing animates in. There is no motion library: the crossfade is CSS
 with the motion tokens, and the module only decides when.
 
 **Drawings, and a data line in their hand** (#75). A site's drawings (It's mono's, today) ship as SVG in
@@ -1123,7 +1175,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 ```html
 <!-- tokens.css first, from the SRI block above, then the identity sheet -->
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/identity/<app>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/identity/<app>.css"
   integrity="<from sri.json, see below>"
   crossorigin="anonymous">
 ```
@@ -1132,7 +1184,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 yours:
 
 ```bash
-curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/sri.json | grep 'identity/<app>.css'
+curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/sri.json | grep 'identity/<app>.css'
 ```
 
 Each sheet carries the version in its header, so its hash changes every release. Move the tag and
@@ -1167,7 +1219,7 @@ Giving it `"scheme": "dark"` makes the class unnecessary.
 
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.42.1/dist/fonts/<face>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.43.0/dist/fonts/<face>.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 ```
 
@@ -1190,7 +1242,7 @@ Each app's icon, as an Icon Composer document for Xcode 27 (#124).
 
 ```bash
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.42.1.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.43.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 rm -rf "<App>/AppIcon.icon" && cp -R "$SRC/dist/icons/<app>.icon" "<App>/AppIcon.icon"
 ```
 

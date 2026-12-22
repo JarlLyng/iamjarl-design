@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.43.0] — 2026-12-23
+
+A scene for the first screen, with Echolume, now dark only, as the first site to use it (#147).
+
+### Added
+- **`.ij-stage` in the marketing kit:** a scene behind the hero's words, in colour.
+  - **The site brings** the photo and, when the app's job moves, a live layer: a canvas it draws or a muted video.
+  - **The kit brings** the ground, the scrim, the order on a phone (words and store button first), the stop button and the signals to start and stop.
+  - **The words are at AA over any picture.** The browser tests paint the scene all white on a dark site and all black on a light one, at 1440, 768 and 375 px.
+- **`dist/kit/stage.js`** decides when the live layer runs: on screen, in a visible tab, and until the visitor stops it.
+  - Without JavaScript, or when the drawing never gets ready, the still photo is the scene and there is no button.
+  - Under reduce motion the still stays until the visitor presses play.
+  - Without a stop button the scene never starts (WCAG 2.2.2).
+- **`.ij-button` and `.ij-buttons`** for the page's own controls, **`.ij-clip`** for a clip with its sound, and **`.ij-stills`** for many small pictures with a name each.
+- **`--ij-stage-height`**, a hook for the first screen's height.
+- **`kit/echolume.html`:** Echolume's example page, at 1440 and 375 px in the tests. Its scene and its clip are made for the example; the site brings its own.
+
+### Changed
+- **`dist/identity/echolume.css` is dark only:** a black ground, `#121215` cards, `#F5F5F7` text, the icon's lime `#D0FF00` as the accent and as text, and Outfit. By day it no longer turns light, and the olive is gone.
+- **Three rules in `design.md`'s Marketing pages,** and `patterns/photographic-hero.md` follows them:
+  - one photo may stand on the first screen, in colour, graded to the ground; further down, black and white stays the default;
+  - the scene may move when that is the app's job, never as decoration;
+  - 3D is for the app's own objects, never for a device.
+
+### Who should move
+- **Echolume, with its new site** (JarlLyng/echolume#240). It loads:
+  - `dist/css/tokens.css`, `dist/identity/echolume.css`, `dist/fonts/outfit.css` and `dist/kit/kit.css`;
+  - `dist/components/ij-nav.js`, `dist/components/ij-footer.js`, `dist/kit/kit.js` (the window that stays) and `dist/kit/stage.js` (the scene);
+  - the store fragments `echolume.en.white.html` in the hero, `echolume.en.footer.white.html` in the closing and `echolume.en.nav.html` in the nav.
+  - Its current page keeps its pinned version until then: the new identity sheet turns it dark for every visitor.
+- **Everyone else: nobody.** A site takes the new rules when its own redesign is decided.
+
 ## [1.42.1] — 2026-12-22
 
 The copy script pastes a translated page's footer in its own language (#141).
@@ -1736,6 +1768,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.43.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.0
 [1.42.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.1
 [1.42.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.0
 [1.41.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.41.0

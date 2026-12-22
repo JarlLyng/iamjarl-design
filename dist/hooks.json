@@ -1,5 +1,5 @@
 {
-  "version": "1.42.1",
+  "version": "1.43.0",
   "description": "The custom properties a site may set that are not tokens (#80). The kit and the components read them with a default, so a site sets one only to change that default. A check for counterfeit tokens reads this list, and the identity names in dist/hooks.json, before it reports a name tokens.css does not define.",
   "hooks": [
     {
@@ -31,6 +31,12 @@
       "in": "kit.css",
       "default": "clamp(280px, 50vw, 640px)",
       "for": "A photo band's height (.ij-scene)"
+    },
+    {
+      "name": "--ij-stage-height",
+      "in": "kit.css",
+      "default": "clamp(620px, 100svh - 64px, 900px)",
+      "for": "The first screen's height, when it has a scene (.ij-stage)"
     },
     {
       "name": "--ij-display-weight",
