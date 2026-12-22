@@ -415,6 +415,13 @@ Small details may be solid shapes instead: a dot, a heel, a play triangle. A mot
 | Clear | the system's: the ground clears and the line turns to frosted glass | the same | none |
 | Tinted | the system's tint, on a white line | the same | none |
 
+**Apple Watch never has a black ground,** because it would merge with the watch's black screen. A watch icon is the iPhone family's default, magenta on white, even for an app with a dark appearance, as WODrounds has. Icon Composer already draws it that way: rendered with `ictool`, watchOS's dark rendition of WODrounds' icon is the same as its default.
+
+**Apple TV takes its own `.brandassets`,** because Icon Composer makes no tvOS icons.
+- **At least two layers:** at the back the flat ground, opaque and without the motif, and at the front the motif alone on a transparent ground.
+- **Why two:** with one layer the icon has no depth when it is in focus.
+- **WODrounds** keeps lime on black there (JarlLyng/WODrounds#246).
+
 **Chrome draws a file as it is** (#142). Nothing masks a Chrome icon, and Icon Composer doesn't make one, so the build draws the finished files into `dist/icons/<app>/`.
 - **The shape is drawn in:** the corners round at 22.37 % of the side, as Apple's do, and the PNGs are transparent outside them.
 - **The files:**
