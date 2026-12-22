@@ -24,6 +24,7 @@ import { LABELS, labelsFor, PROJECTS_ID } from '../components/labels.js';
 import { filesToWarm } from './warm-cdn.js';
 import { iconApps, iconBundle, readMotif, motifExtent, motifLayers, FAMILY_OF_STORE, exportApps, iconExports, readSmallMotif } from './icons.js';
 import { decodePng, samePixels } from './raster.js';
+import { startChrome } from './browser.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1570,6 +1571,45 @@ ${wrap ? `<section lang="${wrap}">` : ''}<ij-footer app="${id}">
   fs.rmSync(site, { recursive: true, force: true });
   check('dist/vendor.mjs is tools/vendor.mjs with its version line', read('dist/vendor.mjs') ===
     `// IAMJARL design system v${tokens.meta.version}: generated from tools/vendor.mjs, do not edit\n${read('tools/vendor.mjs')}`);
+}
+
+// --- The test browser's start ---
+//
+// A stand-in for Chrome that hangs, dies or answers, so the retry is tested
+// without one. It notes each start's process and profile, to check that a
+// failed start leaves neither behind.
+console.log('\nThe test browser:');
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ij-fake-chrome-'));
+  const fake = (name, first) => {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, `#!/bin/sh
+echo "$$ $3" >> "${file}.log"
+if [ "$(wc -l < "${file}.log")" -lt ${first.until} ]; then ${first.does}; fi
+echo "DevTools listening on ws://127.0.0.1:1/$(basename "$0")" >&2
+exec sleep 60
+`, { mode: 0o755 });
+    return file;
+  };
+  const starts = file => fs.readFileSync(`${file}.log`, 'utf-8').trim().split('\n')
+    .map(l => { const [pid, arg] = l.split(' '); return { pid: +pid, profile: arg.replace('--user-data-dir=', '') }; });
+  const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const said = [];
+  const go = (file, tries, timeout) => startChrome(file, { tries, timeout, log: m => said.push(m) }).then(ok => ({ ok }), e => ({ error: e.message }));
+  const hangs = fake('hangs', { until: 2, does: 'exec sleep 60' });
+  const dies = fake('dies', { until: 2, does: 'echo no display >&2; exit 3' });
+  const never = fake('never', { until: 99, does: 'exec sleep 60' });
+  const [h, d, n] = await Promise.all([go(hangs, 3, 3000), go(dies, 3, 10000), go(never, 2, 1500)]);
+  const [hs, ds, ns] = [starts(hangs), starts(dies), starts(never)];
+  check('a Chrome that hangs or dies at the start is tried again, with a fresh profile, and the log says so',
+    h.ok?.wsUrl.endsWith('/hangs') && hs.length === 2 && hs[0].profile !== hs[1].profile && h.ok.profile === hs[1].profile &&
+    d.ok?.wsUrl.endsWith('/dies') && ds.length === 2 && said.some(m => /did not start within 3s/.test(m)) && said.some(m => /exited \(3\): no display/.test(m)),
+    JSON.stringify({ h: h.error, d: d.error, hs, ds, said }));
+  check('a Chrome that never starts still fails the run, after its tries', /did not start within 1.5s.*\(tried 2 times\)/s.test(n.error ?? '') && ns.length === 2, JSON.stringify(n));
+  check('a failed start leaves no process and no profile behind',
+    [hs[0], ds[0], ...ns].every(s => !alive(s.pid) && !fs.existsSync(s.profile)), JSON.stringify({ hs, ds, ns }));
+  for (const { ok } of [h, d]) if (ok) { ok.proc.kill('SIGKILL'); fs.rmSync(ok.profile, { recursive: true, force: true }); }
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 console.log();
