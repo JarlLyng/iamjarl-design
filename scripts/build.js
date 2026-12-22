@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { camelToKebab, modeColorLines, identitySheetCss } from './css-modes.js';
-import { iconApps, iconBundle, readMotif } from './icons.js';
+import { iconApps, iconBundle, readMotif, exportApps, iconExports, readSmallMotif } from './icons.js';
+import { writePngIfChanged } from './raster.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2108,15 +2109,33 @@ async function main() {
     writeFile(path.join(identityDir, `${id}.css`), css);
   }
 
-  // App icons (#124): one Icon Composer bundle per app. The folder is wholly
-  // generated, so it is written afresh and an app that drops its icon drops it.
+  // App icons (#124): one Icon Composer bundle per app, and for a Chrome
+  // extension, whose icon nothing masks, the finished files (#142). The folder
+  // is wholly generated: anything in it the build doesn't make is removed. A
+  // PNG is written only when its pixels change, so its bytes don't churn with
+  // the zlib that compressed them.
   const registryForIcons = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps.json'), 'utf-8'));
   const iconsDir = path.join(ROOT, 'dist', 'icons');
-  fs.rmSync(iconsDir, { recursive: true, force: true });
-  const icons = iconApps(registryForIcons);
+  const icons = iconApps(registryForIcons), exported = exportApps(registryForIcons);
+  const keepIcons = new Set([...icons.map(a => `${a.id}.icon`), ...exported.map(a => a.id)]);
+  if (fs.existsSync(iconsDir)) {
+    for (const f of fs.readdirSync(iconsDir)) if (!keepIcons.has(f)) fs.rmSync(path.join(iconsDir, f), { recursive: true, force: true });
+  }
   for (const app of icons) {
+    fs.rmSync(path.join(iconsDir, `${app.id}.icon`), { recursive: true, force: true });
     const files = iconBundle(app, readMotif(ROOT, app), tokens.brand.appIcons, tokens.meta.version);
     for (const [rel, content] of Object.entries(files)) writeFile(path.join(iconsDir, `${app.id}.icon`, rel), content);
+  }
+  for (const app of exported) {
+    const dir = path.join(iconsDir, app.id);
+    const files = iconExports(app, readMotif(ROOT, app), readSmallMotif(ROOT, app), tokens.brand.appIcons, tokens.meta.version);
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!(f in files)) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
+    for (const [name, content] of Object.entries(files)) {
+      if (typeof content === 'string') { writeFile(path.join(dir, name), content); continue; }
+      ensureDir(path.join(dir, name));
+      const wrote = writePngIfChanged(path.join(dir, name), content);
+      console.log(`  ${wrote ? '✓' : '='} ${path.relative(ROOT, path.join(dir, name))}`);
+    }
   }
 
   const fontFaces = generateFontFaces(tokens);
@@ -2136,7 +2155,7 @@ async function main() {
 
   console.log(
     `\nDone! Generated 9 platform files, ${fragments.length} footer fragments` +
-    `, ${identity.length} identity sheet(s), ${icons.length} app icons.`
+    `, ${identity.length} identity sheet(s), ${icons.length} app icons, ${exported.length} exported.`
   );
 }
 

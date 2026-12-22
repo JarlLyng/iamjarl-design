@@ -20,16 +20,60 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { motifShapes, drawIcon } from './raster.js';
 
 // The family is the store's: an App Store app is an iPhone app, a Mac App
-// Store app a Mac one.
-export const FAMILY_OF_STORE = { 'app-store': 'iphone', 'mac-app-store': 'mac' };
+// Store app a Mac one, and a Chrome Web Store extension a Chrome one (#142).
+export const FAMILY_OF_STORE = { 'app-store': 'iphone', 'mac-app-store': 'mac', 'chrome-web-store': 'chrome' };
 
-// An app may keep an icon of its own, outside the two families, and says why:
+// The families Icon Composer draws. The others get finished files instead
+// (iconExports), because nothing masks their icon.
+const COMPOSED = new Set(['iphone', 'mac']);
+
+// An app may keep an icon of its own, outside the families, and says why:
 //   "icon": { "own": "A game for children: …" }
 // The build makes no bundle for it.
 export function iconApps(registry) {
-  return registry.apps.filter(a => a.status === 'shipped' && a.icon && !a.icon.own);
+  return registry.apps.filter(a => a.status === 'shipped' && a.icon && !a.icon.own && COMPOSED.has(a.icon.family));
+}
+
+// The apps whose icon is finished files: a Chrome extension's (#142).
+export function exportApps(registry) {
+  return registry.apps.filter(a => a.status === 'shipped' && a.icon && !a.icon.own && !COMPOSED.has(a.icon.family));
+}
+
+// The files a Chrome extension's icon is, as { name: image or text }. Chrome
+// draws the file as it is, so the corners are drawn in and transparent outside:
+//   icon-16.png … icon-64.png   full size; 16 px may use the motif's own small
+//                               drawing (icons/<motif>-16.svg), one detail changed
+//   icon-128.png                the extension's and the store's: the art in the
+//                               middle 96 and transparent padding round it
+//   apple-touch-icon.png        180, square and opaque: iOS draws the corners
+//   icon-512.png, icon.svg      for READMEs, sites and share images
+export function iconExports(app, motifSvg, smallSvg, spec, version) {
+  const c = iconColours(app, spec), x = spec.exports;
+  const shapes = motifShapes(motifSvg), small = smallSvg ? motifShapes(smallSvg) : shapes;
+  const draw = (size, opts = {}) => drawIcon({ shapes, size, corner: x.corner, ground: c.ground, line: c.line, ...opts });
+  const files = {};
+  for (const size of x.sizes) files[`icon-${size}.png`] = draw(size, size === 16 ? { shapes: small } : {});
+  files[`icon-${x.store.size}.png`] = draw(x.store.size, { art: x.store.art });
+  files['apple-touch-icon.png'] = draw(x.touch, { opaque: true });
+  files[`icon-${x.large}.png`] = draw(x.large);
+  const body = motifSvg.replace(/<!--[\s\S]*?-->/g, '').match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1];
+  files['icon.svg'] = [
+    `<!-- IAMJARL app icon for ${app.name}: generated from icons/${app.icon.motif ?? app.id}.svg, do not edit. v${version} -->`,
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">',
+    `  <rect width="1024" height="1024" rx="${(x.corner * 1024).toFixed(1)}" fill="${c.ground}"/>`,
+    ...body.trim().replace(/currentColor/g, c.line).split('\n').map(l => '  ' + l.trim()),
+    '</svg>',
+    '',
+  ].join('\n');
+  return files;
+}
+
+export function readSmallMotif(root, app) {
+  const file = path.join(root, 'icons', `${app.icon.motif ?? app.id}-16.svg`);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : null;
 }
 
 function srgb(hex) {

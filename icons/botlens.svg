@@ -1,0 +1,8 @@
+<!-- The motif of BotLens's app icon (#142), as the owner chose it. The build colours it per family and
+     writes dist/icons/. One line weight, brand.appIcons.stroke; see design.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <circle cx="440" cy="440" r="244" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M613 613 L828 828" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="358" cy="440" r="46" fill="currentColor"/>
+  <circle cx="522" cy="440" r="46" fill="currentColor"/>
+</svg>
