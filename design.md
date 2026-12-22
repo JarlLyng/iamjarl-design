@@ -1,4 +1,4 @@
-# IAMJARL Design System (v1.41.0)
+# IAMJARL Design System (v1.42.0)
 
 This document defines a shared visual DNA across all IAMJARL apps and web projects.
 Use together with `tokens.json` (single source of truth).
@@ -373,9 +373,12 @@ Icons should communicate meaning, not decoration. If an icon does not add clarit
 ### App icons
 Decided by the owner on 2026-11-13 (#124), for iOS 27 and macOS 27. Each app's icon is built in Icon Composer from a motif in `icons/`, and the build writes one `.icon` per app to `dist/icons/`. The numbers live in `tokens.json` under `brand.appIcons`.
 
-**Two families, one line each.**
+**Three families, one line each.**
 - **iPhone apps** are a magenta (`#F140FE`) line on white.
 - **Mac apps** are a lime (`#D0FF00`) line on black.
+- **Chrome extensions** (#142, decided 2026-12-22) take the Mac family's look, a lime line on black.
+  - **Why the Mac look:** they are used on a computer, and the lime reads on Chrome's light toolbar and on its dark one.
+  - **The same in light and dark,** with the same line of 72 and the same box of 704.
 
 Each app draws one thing: WODrounds' dial, Walkful's footprints, Edwell's playhead over its timeline. The two TrimrPix apps share one drawing, each in its own family's colours.
 
@@ -405,12 +408,22 @@ Small details may be solid shapes instead: a dot, a heel, a play triangle. A mot
 
 **Appearances.**
 
-| | iPhone family | Mac family |
-|---|---|---|
-| Default | magenta on white | lime on black |
-| Dark | magenta on black; WODrounds lime on black | as default |
-| Clear | the system's: the ground clears and the line turns to frosted glass | the same |
-| Tinted | the system's tint, on a white line | the same |
+| | iPhone family | Mac family | Chrome family |
+|---|---|---|---|
+| Default | magenta on white | lime on black | lime on black |
+| Dark | magenta on black; WODrounds lime on black | as default | as default |
+| Clear | the system's: the ground clears and the line turns to frosted glass | the same | none |
+| Tinted | the system's tint, on a white line | the same | none |
+
+**Chrome draws a file as it is** (#142). Nothing masks a Chrome icon, and Icon Composer doesn't make one, so the build draws the finished files into `dist/icons/<app>/`.
+- **The shape is drawn in:** the corners round at 22.37 % of the side, as Apple's do, and the PNGs are transparent outside them.
+- **The files:**
+  - `icon-16.png` to `icon-64.png`, full size;
+  - `icon-128.png` for the extension and the store, with the art in the middle 96 and 16 px of transparent padding on every side, as Chrome asks;
+  - `apple-touch-icon.png`, 180 px, square and opaque, because iOS draws its own corners;
+  - `icon-512.png` and `icon.svg` for READMEs, sites and share images.
+- **The 16 px file may change one detail.** The line of 72 is 1.1 px there. Compared on Chrome's `#DEE1E6` and `#35363A`, BotLens reads better with larger eyes, and PageLens without its text line, which crowds the magnifier. Their small drawings are `icons/<motif>-16.svg`, and only the 16 px file uses them.
+- **No glow.** Chrome suggests a faint white glow around a mostly dark icon, but no icon here carries an effect of its own, and the lime reads on the dark toolbar without one.
 
 **What a motif may not have:**
 - a colour of its own, because motifs are drawn in `currentColor`;

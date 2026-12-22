@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.42.0] — 2026-12-22
+
+BotLens and PageLens join the icon style: a Chrome family, and the finished files a Chrome extension needs (#142).
+
+### Added
+- **A Chrome family** in design.md (App icons) and in `tokens.json` under `brand.appIcons.families.chrome`.
+  - **The look:** the Mac family's, a lime `#D0FF00` line on black, the same in light and dark, with the same line of 72 and box of 704.
+  - **Why:** the extensions are used on a computer, and the lime reads on Chrome's light toolbar and on its dark one.
+- **`botlens` and `pagelens` have `"icon": { "family": "chrome" }`,** and their motifs, as the owner chose them, are in `icons/botlens.svg` and `icons/pagelens.svg`.
+- **`dist/icons/<app>/`, the finished files.** Nothing masks a Chrome icon, so the build draws them with the corners in, at 22.37 % of the side, transparent outside:
+  - `icon-16.png`, `icon-32.png`, `icon-48.png` and `icon-64.png`, full size;
+  - `icon-128.png`, with the art in the middle 96 and 16 px of transparent padding, as Chrome asks;
+  - `apple-touch-icon.png`, 180 px, square and opaque;
+  - `icon-512.png` and `icon.svg`.
+- **The 16 px file's own drawing.** At 16 px the line is 1.1 px. Compared on `#DEE1E6` and `#35363A`, BotLens reads better with larger eyes, and PageLens without its text line. Their small drawings are `icons/<motif>-16.svg`, and only the 16 px file uses them.
+- **`scripts/raster.js`:**
+  - a small rasteriser for the motifs' round-capped lines and circles;
+  - a PNG writer and reader.
+
+  It has no dependency, and its arithmetic gives the same pixels on every machine. The build writes a PNG only when its pixels change.
+- **`npm test`:**
+  - requires an icon of every shipped Chrome extension, as of the App Store apps;
+  - draws every export again and compares it pixel for pixel;
+  - checks that `icon-128.png` is 128 x 128 with the art in the middle 96, and that the touch icon is 180 and opaque.
+
+### Not changed
+- **The two apps' identity accent** stays teal.
+- **No glow** round the icons: no icon carries an effect of its own, and the lime reads on the dark toolbar.
+
+### Who should move
+- **BotLens (JarlLyng/BotLens#84) and PageLens (JarlLyng/PageLens#137):** copy the files from `dist/icons/<app>/` at v1.42.0, as the README's App icons section shows.
+- **Everyone else: nobody.**
+
 ## [1.41.0] — 2026-12-10
 
 An opaque surface for what sits above the screen, so a dialog keeps its edges in dark mode (#130).
@@ -1682,6 +1715,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.42.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.42.0
 [1.41.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.41.0
 [1.40.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.40.0
 [1.39.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.39.1

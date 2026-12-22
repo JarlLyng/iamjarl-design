@@ -1,0 +1,8 @@
+<!-- BotLens's motif for the 16 px file only (#142): larger eyes, which read at 16 px where the drawn ones blur.
+     The one detail it may change; see design.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <circle cx="440" cy="440" r="244" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M613 613 L828 828" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="358" cy="440" r="60" fill="currentColor"/>
+  <circle cx="522" cy="440" r="60" fill="currentColor"/>
+</svg>

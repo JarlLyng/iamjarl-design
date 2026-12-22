@@ -683,7 +683,7 @@
     }
     // ---------- app icons (#124) ----------
     (function leaves(node, at) {
-      if (typeof node !== 'object' || node === null) {
+      if (typeof node !== 'object' || node === null || Array.isArray(node)) {
         $('app-icon-meta').append(el('dt', { text: at.replace(/^brand\.appIcons\./, '') }), el('dd', { 'data-token': at }, code(String(node))));
         return;
       }

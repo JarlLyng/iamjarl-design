@@ -248,6 +248,52 @@
             },
             "glass": {
               "type": "object"
+            },
+            "exports": {
+              "type": "object",
+              "description": "Finished files for an icon nothing masks (#142): corner radius as a share of the side, the full-size PNG sizes, the store file with its padded art, the apple-touch-icon and the large PNG.",
+              "required": [
+                "corner",
+                "sizes",
+                "store",
+                "touch",
+                "large"
+              ],
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "corner": {
+                  "type": "number"
+                },
+                "sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "store": {
+                  "type": "object",
+                  "required": [
+                    "size",
+                    "art"
+                  ],
+                  "properties": {
+                    "size": {
+                      "type": "integer"
+                    },
+                    "art": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "touch": {
+                  "type": "integer"
+                },
+                "large": {
+                  "type": "integer"
+                }
+              }
             }
           }
         }

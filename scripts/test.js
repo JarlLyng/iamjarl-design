@@ -22,7 +22,8 @@ import { NAV_ALPHA, NAV_COLLAPSE_BELOW, MAX_LINKS, currentIndex, heroOnScreen, n
 import { storeLink, factsLine, badgeFile, badgeHeight, badgeAlt, smartBannerHtml, fragmentName, offer, PLACEMENTS, TONES, LOCALES } from '../components/store.js';
 import { LABELS, labelsFor, PROJECTS_ID } from '../components/labels.js';
 import { filesToWarm } from './warm-cdn.js';
-import { iconApps, iconBundle, readMotif, motifExtent, motifLayers, FAMILY_OF_STORE } from './icons.js';
+import { iconApps, iconBundle, readMotif, motifExtent, motifLayers, FAMILY_OF_STORE, exportApps, iconExports, readSmallMotif } from './icons.js';
+import { decodePng, samePixels } from './raster.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1119,7 +1120,7 @@ console.log('\nApp icons:');
   const spec = tokens.brand.appIcons;
   const storeApps = registry.apps.filter(a => a.status === 'shipped' && FAMILY_OF_STORE[a.store?.platform]);
   const ownIcon = a => typeof a.icon?.own === 'string' && a.icon.own.length > 20 && !a.icon.family;
-  check('every shipped App Store and Mac App Store app has an icon in its store\'s family, or says why it keeps its own',
+  check('every shipped App Store, Mac App Store and Chrome Web Store app has an icon in its store\'s family, or says why it keeps its own',
     storeApps.every(a => a.icon?.family === FAMILY_OF_STORE[a.store.platform] || ownIcon(a)),
     storeApps.filter(a => a.icon?.family !== FAMILY_OF_STORE[a.store.platform] && !ownIcon(a)).map(a => a.id).join(', '));
   check('an app with its own icon gets no bundle: Whiskerling keeps her kitten (#126)',
@@ -1137,13 +1138,48 @@ console.log('\nApp icons:');
       .map(String).filter(f => fs.statSync(path.join(ROOT, `dist/icons/${app.id}.icon`, f)).isFile());
     for (const f of onDisk) if (!(f in files)) stale.push(`dist/icons/${app.id}.icon/${f} (not built)`);
   }
+  // A Chrome extension's finished files (#142): each drawn again here and
+  // compared pixel for pixel, the SVG as text.
+  const exported = exportApps(registry);
+  const exportProblems = [];
+  for (const app of exported) {
+    const files = iconExports(app, readMotif(ROOT, app), readSmallMotif(ROOT, app), spec, tokens.meta.version);
+    for (const [name, want] of Object.entries(files)) {
+      const p = `dist/icons/${app.id}/${name}`;
+      if (!fs.existsSync(path.join(ROOT, p))) { stale.push(`${p} (missing)`); continue; }
+      if (typeof want === 'string') { if (read(p) !== want) stale.push(p); continue; }
+      let got;
+      try { got = decodePng(fs.readFileSync(path.join(ROOT, p))); } catch (e) { stale.push(`${p} (${e.message})`); continue; }
+      if (!samePixels(got, want)) stale.push(`${p} (pixels differ)`);
+    }
+    for (const f of fs.readdirSync(path.join(ROOT, `dist/icons/${app.id}`))) if (!(f in files)) stale.push(`dist/icons/${app.id}/${f} (not built)`);
+    // The store file: 128 x 128, the art in the middle 96, transparent round it.
+    const store = decodePng(fs.readFileSync(path.join(ROOT, `dist/icons/${app.id}/icon-${spec.exports.store.size}.png`)));
+    const pad = (spec.exports.store.size - spec.exports.store.art) / 2, S = store.width;
+    let outside = 0, edge = [false, false, false, false];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const a = store.data[(y * S + x) * 4 + 3];
+      if ((x < pad || y < pad || x >= S - pad || y >= S - pad) && a) outside++;
+      if (a === 255) { if (x === pad) edge[0] = true; if (x === S - pad - 1) edge[1] = true; if (y === pad) edge[2] = true; if (y === S - pad - 1) edge[3] = true; }
+    }
+    if (S !== spec.exports.store.size || store.height !== S || outside || !edge.every(Boolean)) exportProblems.push(`${app.id}: the store file is not ${spec.exports.store.size} with the art in the middle ${spec.exports.store.art}`);
+    const touch = decodePng(fs.readFileSync(path.join(ROOT, `dist/icons/${app.id}/apple-touch-icon.png`)));
+    if (touch.width !== spec.exports.touch || touch.channels !== 3) exportProblems.push(`${app.id}: apple-touch-icon is not ${spec.exports.touch} square and opaque`);
+  }
+  check(`every Chrome extension's exports are current, drawn again and compared pixel for pixel (${exported.map(a => a.id).join(', ')})`,
+    exported.length >= 2 && !stale.some(s => exported.some(a => s.startsWith(`dist/icons/${a.id}/`))),
+    stale.filter(s => exported.some(a => s.startsWith(`dist/icons/${a.id}/`))).join(', '));
+  check('the store file is 128 x 128 with the art in the middle 96, and the touch icon 180 and opaque (#142)', exportProblems.length === 0, exportProblems.join('; '));
+
   const bundles = fs.readdirSync(path.join(ROOT, 'dist/icons'));
-  for (const b of bundles) if (!apps.some(a => `${a.id}.icon` === b)) stale.push(`dist/icons/${b} (no app)`);
-  check(`dist/icons holds the ${apps.length} bundles the build makes from icons/ and tokens.json, and nothing else`, stale.length === 0, stale.join(', '));
+  for (const b of bundles) if (!apps.some(a => `${a.id}.icon` === b) && !exported.some(a => a.id === b)) stale.push(`dist/icons/${b} (no app)`);
+  check(`dist/icons holds the ${apps.length} bundles and ${exported.length} sets of exports the build makes from icons/ and tokens.json, and nothing else`, stale.length === 0, stale.join(', '));
 
   const lo = (spec.canvas - spec.box) / 2, hi = (spec.canvas + spec.box) / 2;
   const motifProblems = [];
-  const used = new Set(apps.map(a => a.icon.motif ?? a.id));
+  const used = new Set([...apps, ...exported].map(a => a.icon.motif ?? a.id));
+  // A motif's small drawing (#142) is used by its app's 16 px file.
+  for (const a of exported) if (readSmallMotif(ROOT, a)) used.add(`${a.icon.motif ?? a.id}-16`);
   for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) {
     const name = f.replace(/\.svg$/, '');
     const svg = read(`icons/${f}`);
