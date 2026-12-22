@@ -1849,6 +1849,7 @@ const SRI_FILES = [
   'dist/components/ij-store-cta.js',
   'dist/kit/kit.css',
   'dist/kit/kit.js',
+  'dist/kit/stage.js',
   'dist/kit/loose.js',
   'dist/kit/wave.js',
   'dist/vendor.mjs',
@@ -2049,6 +2050,8 @@ async function main() {
   writeFile(path.join(ROOT, 'dist', 'components', 'ij-store-cta.js'), generateStoreCta(tokens));
   writeFile(path.join(ROOT, 'dist', 'kit', 'kit.css'), generateKitCss(tokens));
   writeFile(path.join(ROOT, 'dist', 'kit', 'kit.js'), generateKitJs(tokens));
+  writeFile(path.join(ROOT, 'dist', 'kit', 'stage.js'),
+    `// IAMJARL marketing kit v${tokens.meta.version}: generated from kit/stage.js, do not edit\n${fs.readFileSync(path.join(ROOT, 'kit', 'stage.js'), 'utf-8')}`);
   writeFile(path.join(ROOT, 'dist', 'kit', 'loose.js'),
     `// IAMJARL marketing kit v${tokens.meta.version}: generated from kit/loose.js, do not edit\n${fs.readFileSync(path.join(ROOT, 'kit', 'loose.js'), 'utf-8')}`);
   writeFile(path.join(ROOT, 'dist', 'kit', 'wave.js'),

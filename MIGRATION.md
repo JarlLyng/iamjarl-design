@@ -111,6 +111,7 @@ This table gets a row for every release, including the ones where the answer is 
 | **1.41.0** | `surface.overlay`: an opaque surface for dialogs, sheets and menus, `#FFFFFF` / `#1C1C1E` | No, except WODrounds on Android: fill its dialog with `Palette.Surface.overlay` |
 | **1.42.0** | A Chrome icon family, lime on black; BotLens' and PageLens' icons as finished PNG and SVG files in `dist/icons/<app>/` | No, except BotLens and PageLens: copy their icon files from v1.42.0 |
 | **1.42.1** | `dist/vendor.mjs` pastes the footer's cross-links in the page's language; design.md's icon rule on Apple Watch and Apple TV | No, except sites with translated pages that use the copy script: take it with `--self` |
+| **1.43.0** | A scene for the first screen in the marketing kit: `.ij-stage` with `dist/kit/stage.js`; also `.ij-button`, `.ij-clip` and `.ij-stills`; Echolume's identity is dark only | No, except Echolume: take the new identity sheet with its new site, not before |
 
 ### Who needs to migrate
 - ✅ **Everyone** — bump the version. Nothing you use today changes value or name.

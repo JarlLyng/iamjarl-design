@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing kit: Echolume example</title>
+<meta name="description" content="An example page built from the IAMJARL marketing kit with Echolume's identity: dark only, Outfit, and a scene on the first screen that moves until you stop it.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../dist/css/tokens.css">
+<link rel="stylesheet" href="../dist/identity/echolume.css">
+<link rel="stylesheet" href="../dist/fonts/outfit.css">
+<link rel="stylesheet" href="../dist/kit/kit.css">
+<!-- Echolume's identity (#147): dark whatever the visitor's setting, because a light show needs
+     a dark room. The picture is light, and lime is kept for the button and the chosen control:
+     no lime numbers, no drawings, no mono face. The copy is the live site's.
+     The photo, the captures and the ten stills come from Echolume's repo. The moving scene and
+     the clip are made for this example; Echolume's page brings its own. -->
+<style>
+  /* The scene's own layers, which are the site's: a photo graded to the black
+     ground, the light over it, and the same crowd again in front of the light. */
+  .ij-stage__scene > img { object-position: 62% 60%; filter: brightness(0.85) contrast(1.1); }
+  .ij-stage__scene > canvas { mix-blend-mode: screen; }
+  .ij-stage__scene > .crowd { -webkit-mask: linear-gradient(transparent 52%, black 74%); mask: linear-gradient(transparent 52%, black 74%); }
+</style>
+<script type="module" src="../dist/components/ij-nav.js"></script>
+<script type="module" src="../dist/components/ij-footer.js"></script>
+<script type="module" src="../dist/kit/kit.js"></script>
+<script type="module" src="../dist/kit/stage.js"></script>
+<script type="module" src="./echolume-scene.js"></script>
+</head>
+<body class="ij-page" style="--ij-display-weight: 600">
+<a class="ij-skip" href="#main">Skip to content</a>
+
+<ij-nav cta-after="#hero .ij-store-badge">
+  <a slot="brand" href="./echolume.html">Echolume</a>
+  <a slot="links" href="#scenes">Scenes</a>
+  <a slot="links" href="#how">How it works</a>
+  <a slot="cta" href="https://apps.apple.com/app/id6759684323?pt=128512007&amp;ct=site&amp;mt=12" data-umami-event="store-click" data-umami-event-store="mac-app-store" data-umami-event-placement="nav" data-umami-event-locale="en">Download</a>
+</ij-nav>
+
+<main id="main">
+
+  <!-- The first screen: a scene behind the words. The still first, then the live layer -->
+  <section class="ij-hero ij-stage" id="hero">
+    <div class="ij-stage__scene" aria-hidden="true">
+      <img class="ij-stage__still" src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/docs/images/scene-red.jpg" alt="" width="1200" height="800" fetchpriority="high">
+      <canvas class="ij-stage__live"></canvas>
+      <img class="crowd" src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/docs/images/scene-red.jpg" alt="" width="1200" height="800">
+    </div>
+    <div class="ij-container">
+      <div class="ij-hero__text">
+        <h1 class="ij-display">Visuals that move with your music.</h1>
+        <p class="ij-lede">For a live set, a stream or the track you are working on. Pick a look and hit Ready.</p>
+        <!-- dist/store/echolume.en.white.html -->
+        <div class="ij-store" data-ij-store="echolume" data-ij-store-locale="en">
+          <a class="ij-store-badge" href="https://apps.apple.com/app/id6759684323?pt=128512007&amp;ct=site&amp;mt=12" data-umami-event="store-click" data-umami-event-store="mac-app-store" data-umami-event-placement="hero" data-umami-event-locale="en">
+            <img src="../badges/mac-app-store-white-en-us.svg" alt="Download on the Mac App Store" width="156" height="40">
+          </a>
+          <p class="ij-store-facts">$19.99 once · macOS 14 or later</p>
+        </div>
+      </div>
+      <div class="ij-stage__controls">
+        <div class="ij-buttons" role="group" aria-label="Choose a scene" hidden>
+          <button class="ij-button" type="button" data-scene="burst" aria-pressed="true">Wireframe</button>
+          <button class="ij-button" type="button" data-scene="ridgeline" aria-pressed="false">Ridgeline</button>
+          <button class="ij-button" type="button" data-scene="ring" aria-pressed="false">Ring</button>
+        </div>
+        <p>Drawn in your browser for this example.</p>
+        <button class="ij-button ij-stage__toggle" type="button" data-stop="Stop the scene" data-play="Play the scene" hidden>Stop the scene</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- A clip with its sound: the browser's own play button, and nothing before a press -->
+  <section class="ij-section" aria-labelledby="clip-h">
+    <div class="ij-container ij-stack">
+      <h2 class="ij-headline" id="clip-h">See it follow the sound.</h2>
+      <figure class="ij-clip">
+        <video controls playsinline preload="none" width="960" height="540" poster="./media/echolume-example.jpg" aria-label="Example clip: a ring of light following a short loop">
+          <source src="./media/echolume-example.mp4" type="video/mp4">
+        </video>
+        <figcaption>A test loop and a ring drawn from it, made for this example. Echolume's page shows a clip from the app here, with the music it was drawn from.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The window that stays -->
+  <section class="ij-section ij-section--band" id="how" aria-labelledby="how-h">
+    <div class="ij-container ij-stack">
+      <h2 class="ij-headline" id="how-h">Everything on one screen.</h2>
+      <div class="ij-tour ij-tour--window">
+        <div class="ij-tour__screens">
+          <div class="ij-window" data-step="1"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/docs/screenshots/setup.jpg" alt="Echolume's setup: the audio input, themes and scenes, five knobs and the Ready button" width="1600" height="1000" loading="lazy" decoding="async"></div>
+          <div class="ij-window" data-step="2"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/docs/screenshots/visual-neon-ring.jpg" alt="Echolume live: a ring of light on black" width="1600" height="1000" loading="lazy" decoding="async"></div>
+          <div class="ij-window" data-step="3"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/docs/screenshots/visual-plasma.jpg" alt="Echolume live: soft fields of blue and violet" width="1600" height="1004" loading="lazy" decoding="async"></div>
+        </div>
+        <ol class="ij-tour__steps">
+          <li class="ij-tour__step" data-step="1"><h3 class="ij-title">Pick an input and a look</h3><p>Your Mac's microphone, an audio interface, or a track in Ableton Live or Logic Pro.</p></li>
+          <li class="ij-tour__step" data-step="2"><h3 class="ij-title">Hit Ready</h3><p>The visuals go full screen, on this display or the one behind you.</p></li>
+          <li class="ij-tour__step" data-step="3"><h3 class="ij-title">Change it as you play</h3><p>The knobs, themes and scenes work with a mouse, a trackpad or a MIDI controller.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- The ten scenes: a still of each, from the app -->
+  <section class="ij-section" id="scenes" aria-labelledby="scenes-h">
+    <div class="ij-container ij-stack">
+      <h2 class="ij-headline" id="scenes-h">Ten scenes.</h2>
+      <ul class="ij-stills">
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-wireframeBurst.imageset/scene-wireframeBurst.png" alt="A magenta wireframe shape on black" width="640" height="400" loading="lazy" decoding="async"><span>Wireframe Burst</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-ridgeline.imageset/scene-ridgeline.png" alt="Rows of thin blue peaks on black" width="640" height="400" loading="lazy" decoding="async"><span>Ridgeline</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-spectrumRing.imageset/scene-spectrumRing.png" alt="Green rings around a bright centre on black" width="640" height="400" loading="lazy" decoding="async"><span>Spectrum Ring</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-tunnel.imageset/scene-tunnel.png" alt="Magenta bands curving into a tunnel" width="640" height="400" loading="lazy" decoding="async"><span>Tunnel</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-plasma.imageset/scene-plasma.png" alt="Soft fields of red, violet and green" width="640" height="400" loading="lazy" decoding="async"><span>Plasma</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-kaleidoscope.imageset/scene-kaleidoscope.png" alt="A mirrored pattern in deep magenta" width="640" height="400" loading="lazy" decoding="async"><span>Kaleidoscope</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-flow.imageset/scene-flow.png" alt="Red and brown blocks drifting sideways" width="640" height="400" loading="lazy" decoding="async"><span>Flow</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-spiral.imageset/scene-spiral.png" alt="A dark spiral over magenta" width="640" height="400" loading="lazy" decoding="async"><span>Spiral</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-grid.imageset/scene-grid.png" alt="A bent grid of thin lines over magenta" width="640" height="400" loading="lazy" decoding="async"><span>Grid</span></li>
+        <li class="ij-still"><img src="https://cdn.jsdelivr.net/gh/JarlLyng/echolume@c483fb73a5ede8618fc7149034365d0f83f3338a/echolume/Assets.xcassets/scene-radial.imageset/scene-radial.png" alt="Wide arcs of light over magenta" width="640" height="400" loading="lazy" decoding="async"><span>Radial</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Price and privacy -->
+  <section class="ij-section ij-section--band" aria-labelledby="price-h">
+    <div class="ij-container ij-stack">
+      <h2 class="ij-headline" id="price-h">Yours to keep.</h2>
+      <div class="ij-assurances">
+        <div class="ij-assurance"><h3 class="ij-title">Paid for once</h3><p>No subscription and no in&#8209;app purchases.</p></div>
+        <div class="ij-assurance"><h3 class="ij-title">Your sound stays put</h3><p>Listening, analysis and drawing happen on your Mac, and no audio leaves it.</p></div>
+        <div class="ij-assurance"><h3 class="ij-title">Works offline</h3><p>Only the optional Twitch chat connects to the internet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A note from the maker -->
+  <section class="ij-section" aria-label="A note from the maker">
+    <div class="ij-container">
+      <div class="ij-maker">
+        <p>The maker's note goes here: three or four sentences in the first person. The owner writes it.</p>
+        <p class="ij-maker__sign">Jarl</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing: the wordmark, sized to its column -->
+  <section class="ij-section ij-section--band" aria-label="Download Echolume">
+    <div class="ij-container ij-closing">
+      <p class="ij-wordmark" style="--ij-wordmark-em: 4.6">Echolume</p>
+      <div class="ij-store" data-ij-store="echolume" data-ij-store-locale="en">
+        <a class="ij-store-badge" href="https://apps.apple.com/app/id6759684323?pt=128512007&amp;ct=site&amp;mt=12" data-umami-event="store-click" data-umami-event-store="mac-app-store" data-umami-event-placement="footer" data-umami-event-locale="en">
+          <img src="../badges/mac-app-store-white-en-us.svg" alt="Download on the Mac App Store" width="156" height="40" loading="lazy">
+        </a>
+        <p class="ij-store-facts">$19.99 once · macOS 14 or later</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<ij-footer app="echolume">
+  <span slot="fineprint">An example page for the IAMJARL marketing kit, with Echolume's identity (#147). The copy is from Echolume's live page; the maker's note is a placeholder. Photo: Aleksandr Popov, Unsplash.</span>
+</ij-footer>
+
+</body>
+</html>

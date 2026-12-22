@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - IAMJARL Design Tokens (SwiftUI)
 //
-// Auto-generated from tokens.json v1.42.1. Do not edit manually.
+// Auto-generated from tokens.json v1.43.0. Do not edit manually.
 // Run: node scripts/build.js
 //
 // Design DNA:

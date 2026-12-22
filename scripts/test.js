@@ -887,8 +887,40 @@ check('the kit\'s scenes: at most two a page, none in the hero, every photo deco
   }) && /class="ij-scene"/.test(pages[0]) && /grayscale\(1\)/.test(scene) && !/animation|transition|background-attachment/.test(scene) &&
     (scene.match(/transform:[^;]*/g) ?? []).every(t => t === 'transform: scaleX(-1)');
 })());
+// The stage (#147): the one scene that may stand on the first screen, in colour
+// and moving. One a page and first in it; the still served first, at once and
+// decorative; the words before the controls; and a stop button served hidden
+// with both its labels, so nothing offers to stop what doesn't move.
+const stagePage = read('kit/echolume.html');
+check('the kit\'s stage: one, on the first screen, its still first and at once, the words before the controls, the stop button served hidden', (() => {
+  const others = fs.readdirSync(path.join(ROOT, 'kit')).filter(f => f.endsWith('.html') && f !== 'echolume.html').map(f => read(`kit/${f}`));
+  const main = stagePage.slice(stagePage.indexOf('<main'));
+  const scene = main.slice(main.indexOf('class="ij-stage__scene"'), main.indexOf('class="ij-container"'));
+  const still = scene.match(/<img class="ij-stage__still"[^>]*>/)?.[0] ?? '';
+  return (stagePage.match(/class="[^"]*\bij-stage\b/g) ?? []).length === 1 && main.indexOf('<section') === main.indexOf('<section class="ij-hero ij-stage"') &&
+    / alt=""/.test(still) && /fetchpriority="high"/.test(still) && !/loading="lazy"/.test(scene) && scene.indexOf('ij-stage__still') < scene.indexOf('ij-stage__live') &&
+    main.indexOf('ij-hero__text') < main.indexOf('ij-stage__controls') &&
+    /<button class="ij-button ij-stage__toggle" type="button" data-stop="[^"]+" data-play="[^"]+" hidden>/.test(main) &&
+    others.every(html => !/ij-stage/.test(html));
+})());
+const stageSrc = read('kit/stage.js'), stageDist = read('dist/kit/stage.js');
+check('stage.js is the system\'s own and small: no import, no dependency, under 4 KB, versioned and hashed',
+  !/^\s*import\s/m.test(stageSrc) && !/\bfrom\s+['"]/.test(stageSrc) && Buffer.byteLength(stageDist) < 4096 &&
+  stageDist.startsWith(`// IAMJARL marketing kit v${fullTokens.meta.version}:`) && stageDist.endsWith(stageSrc) &&
+  'dist/kit/stage.js' in JSON.parse(read('dist/sri.json')).files, `${Buffer.byteLength(stageDist)} bytes`);
+check('the Echolume example, too, carries no badge or AI wording, and its own drawing stays out of dist/',
+  !/madebyhuman\.iamjarl\.com\/badges|fonts\.googleapis|fonts\.gstatic/i.test(stagePage) && !/\bAI\b/.test(stagePage) &&
+  [...stagePage.matchAll(/<script[^>]*src="([^"]+)"/g)].every(m => m[1].startsWith('../dist/') || m[1] === './echolume-scene.js') &&
+  !fs.existsSync(path.join(ROOT, 'dist/kit/echolume-scene.js')));
+// The rules the stage stands on (#147), said the same way in both places.
+check('design.md and the hero pattern agree: one photo on the first screen in colour, a scene that moves for the app\'s job, 3D never for a device', (() => {
+  const rules = read('design.md'), pattern = read('patterns/photographic-hero.md');
+  return /One photo may stand on the first screen, in colour/.test(rules) && /WCAG 2\.2\.2/.test(rules) && /3D is for the app's own objects/.test(rules) &&
+    /in colour/.test(pattern) && /\.ij-stage/.test(pattern) && !/Never in the hero, at most two on a page/.test(rules) &&
+    rules.includes('patterns/photographic-hero.md) holds');
+})());
 check('every kit example starts its body with the kit\'s skip link, and kit.css keeps the link rule off it (#84)',
-  [read('kit/wodrounds.html'), ...Object.values(demos)].every(html => /<body class="ij-page">\s*<a class="ij-skip" href="#main">/.test(html)) &&
+  [read('kit/wodrounds.html'), stagePage, ...Object.values(demos)].every(html => /<body class="ij-page"[^>]*>\s*<a class="ij-skip" href="#main">/.test(html)) &&
   /\.ij-page a:not\([^)]*\.ij-skip\)/.test(kitSrc));
 check('the demos load nothing from Google, and no script but the system\'s components',
   Object.values(demos).every(html => !/fonts\.googleapis|fonts\.gstatic/.test(html) &&

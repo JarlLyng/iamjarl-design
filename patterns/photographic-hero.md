@@ -4,7 +4,10 @@ A photograph behind the hero, darkened until the text wins. Two sites in the por
 WODrounds and Anvil Workout, arrived at it independently, and eleven have not tried it.
 It is the cheapest way to make a page look designed rather than generated.
 
-This page exists so the next site does not derive the overlay again.
+This page exists so the next site does not derive the overlay again. An app site now gets it
+ready-made as the marketing kit's `.ij-stage` (#147): the photo, the ramp under the words, the
+order on a phone and, when the app's job moves, a live layer with its stop button. The README has
+the markup. The rest of this page is why it is built that way, and what to do without the kit.
 
 ---
 
@@ -13,6 +16,12 @@ This page exists so the next site does not derive the overlay again.
 The photograph sets a room, a light, a temperature. It is never the thing being explained.
 If a visitor has to look *at* the image to understand the product, it is a screenshot or a
 diagram and belongs elsewhere on the page.
+
+One photo, on the first screen, in colour (#147). Grade it to the ground so it belongs to the page:
+darken it on a dark site, lift it on a light one, and keep it in one hue family. Further down the page, black and white
+stays the default (`.ij-scene`), so the accent is the only colour there. No recognisable face and
+no brand; silhouettes and cropped bodies are fine. A device or a screenshot is never laid at an
+angle to fit the picture.
 
 That is what makes the treatment safe to darken heavily: nothing is lost when 90% of it
 disappears under an overlay, because it was never carrying information.
@@ -139,5 +148,8 @@ it would be noise. That is the same rule as the first section, enforced in the m
 - **WODrounds**: full-bleed gym photograph, ramp to the right, display type over it
 - **Anvil Workout**: the same shape at a steeper ramp
 
-Both predate this page. Where they differ from it, they are the evidence and this is the
+- **[Echolume's example](../kit/echolume.html)**: `.ij-stage` with a club photo and a live layer,
+  the scrim at 72% under the words and nothing past them
+
+The first two predate this page. Where they differ from it, they are the evidence and this is the
 summary; where a third site differs from both, that is worth a look before it ships.

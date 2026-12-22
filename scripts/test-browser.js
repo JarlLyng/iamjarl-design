@@ -185,9 +185,64 @@ ${FULL_NAV.replace('<ij-nav>', '<ij-nav cta-after="#hero-cta">')}
   </section>
 </main>` })])),
 
-  // Footer hover: the family accent under an identity sheet, primary without.
-  'footer-accent': page({ nav: false, footer: true, identity: 'echolume', body: `
-<ij-footer app="echolume"><a slot="links" href="#">Privacy</a></ij-footer>` }),
+  // The first screen's scene (#147) at its worst: the still and the live layer
+  // both all white on a dark site, all black on a light one, with every kind of
+  // text and button a stage may carry.
+  ...Object.fromEntries([['kit-stage-dark', 'echolume', 'white'], ['kit-stage-light', 'walkful', 'black']].map(([name, identity, fill]) =>
+    [name, page({ nav: false, identity, body: `
+<link rel="stylesheet" href="/dist/kit/kit.css">
+<main class="ij-page">
+  <section class="ij-hero ij-stage">
+    <div class="ij-stage__scene" aria-hidden="true">
+      <img class="ij-stage__still" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' preserveAspectRatio='none'%3E%3Crect width='16' height='16' fill='${fill}'/%3E%3C/svg%3E">
+      <canvas class="ij-stage__live" width="16" height="16"></canvas>
+    </div>
+    <div class="ij-container">
+      <div class="ij-hero__text">
+        <h1 class="ij-display">A headline on the scene.</h1>
+        <p class="ij-lede">A sentence in the secondary colour that runs long enough to wrap over two or three lines on a phone, with <a href="#">a link</a> in it.</p>
+        <div class="ij-store"><p class="ij-store-facts">$19.99 once · macOS 14 or later</p></div>
+      </div>
+      <div class="ij-stage__controls">
+        <div class="ij-buttons"><button class="ij-button" type="button" aria-pressed="true">Chosen</button><button class="ij-button" type="button" aria-pressed="false">Another</button></div>
+        <p>A caption beside the buttons.</p>
+        <button class="ij-button ij-stage__toggle" type="button" data-stop="Stop the scene" data-play="Play the scene" hidden></button>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/dist/kit/stage.js"></script>
+<script type="module">const c = document.querySelector('canvas'), x = c.getContext('2d'); x.fillStyle = '${fill}'; x.fillRect(0, 0, 16, 16); c.dataset.ready = '';</script>` })])),
+
+  // The stage's signals (#147): what the site's drawing is told, and when.
+  // 'plain' draws, 'unready' never says its canvas is ready, 'buttonless' forgot
+  // the stop button, 'video' plays one, and 'refused' is not allowed to.
+  ...Object.fromEntries(['plain', 'unready', 'buttonless', 'video', 'refused'].map(kind => [`kit-stage-${kind}`, page({ nav: false, body: `<script>
+  window.__log = [];
+  HTMLMediaElement.prototype.play = function () { window.__log.push('play'); return ${kind === 'refused'} ? Promise.reject(new Error('no')) : Promise.resolve(); };
+  HTMLMediaElement.prototype.pause = function () { window.__log.push('pause'); };
+</script>
+<link rel="stylesheet" href="/dist/kit/kit.css">
+<main class="ij-page">
+  <section class="ij-hero ij-stage">
+    <div class="ij-stage__scene" aria-hidden="true"><img class="ij-stage__still" alt="" src="/badges/app-store-black-en-us.svg">${
+      ['video', 'refused'].includes(kind) ? '<video class="ij-stage__live" muted loop playsinline preload="none"></video>' : '<canvas class="ij-stage__live"></canvas>'}</div>
+    <div class="ij-container"><div class="ij-hero__text"><h1 class="ij-display">Stage</h1></div>
+      <div class="ij-stage__controls">${kind === 'buttonless' ? '' : '<button class="ij-button ij-stage__toggle" type="button" data-stop="Stop the scene" data-play="Play the scene" hidden></button>'}</div></div>
+  </section>
+  <div style="height: 3000px"></div>
+</main>
+<script type="module" src="/dist/kit/stage.js"></script>
+<script type="module">
+  const s = document.querySelector('.ij-stage');
+  for (const e of ['start', 'stop']) s.addEventListener('ij-stage-' + e, () => window.__log.push(e));
+  ${kind === 'plain' || kind === 'buttonless' ? `s.querySelector('canvas').dataset.ready = '';` : ''}
+</script>` })])),
+
+  // Footer hover: the site's text-safe accent under an identity sheet, primary
+  // without. It's 404 follows the visitor, so by day its accent text is the olive.
+  'footer-accent': page({ nav: false, footer: true, identity: 'its-404-yo', body: `
+<ij-footer app="its-404-yo"><a slot="links" href="#">Privacy</a></ij-footer>` }),
 
   // The store button: the generated fragment exactly as a site pastes it. Its
   // badge points at the site's own copy, /assets/iamjarl-design@vX.Y.Z/, which
@@ -237,7 +292,7 @@ ${FULL_NAV.replace('<ij-nav>', '<ij-nav cta-after="#hero-cta">')}
 };
 
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml', '.png': 'image/png' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -432,7 +487,7 @@ try {
       links: [...document.querySelectorAll('ij-nav > [slot="links"]')].map(a => cs(a).color),
     };
   })()`);
-  // Echolume's accent is its icon's lime since #116, by day as by night.
+  // Echolume's accent is its icon's lime (#116), on a site that is always dark (#147).
   check('the dot and the CTA carry the site\'s accent (Echolume: the icon\'s lime, #D0FF00)',
     colours.dot === 'rgb(208, 255, 0)' && colours.ctaBg === 'rgb(208, 255, 0)', JSON.stringify(colours));
   check('the CTA label is the colour that reads on the accent (black on lime)', colours.ctaText === 'rgb(0, 0, 0)', colours.ctaText);
@@ -723,7 +778,9 @@ try {
     tonvault: ['.ij-phone', '.ij-statements', '.ij-tour', '.ij-source', '.ij-staircase', '.ij-scene', '.ij-reviews'],
     // TrimrPix (#96): before and after as the picture, one for each platform.
     trimrpix: ['.ij-phone', '.ij-statements', '.ij-card', '.ij-source', '.ij-staircase', '.ij-scene', '.ij-reviews'],
-    'trimrpix-ios': ['.ij-window', '.ij-statements', '.ij-card', '.ij-source', '.ij-staircase', '.ij-scene', '.ij-reviews'] };
+    'trimrpix-ios': ['.ij-window', '.ij-statements', '.ij-card', '.ij-source', '.ij-staircase', '.ij-scene', '.ij-reviews'],
+    // Echolume (#147): its picture is the scene on the first screen.
+    echolume: ['.ij-phone', '.ij-statements', '.ij-card', '.ij-traits', '.ij-source', '.ij-staircase', '.ij-scene', '.ij-reviews'] };
   const kitProbe = `(() => {${INK}
     const lum = c => { const m = c.match(/[\\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
       return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
@@ -737,7 +794,7 @@ try {
       .map(e => [e.textContent.trim().slice(0, 30), inkRatio(e)]).filter(([, r]) => r < 4.5);
     const missing = ${JSON.stringify(KIT_SECTIONS)}.filter(sel => !document.querySelector(sel) || !document.querySelector(sel).getBoundingClientRect().height);
     const h1 = getComputedStyle(document.querySelector('h1'));
-    const body = parseFloat(getComputedStyle(document.querySelector(':is(.ij-statement__text, .ij-row__text, .ij-card, .ij-trait) p:not(.ij-label, .ij-numeral)')).fontSize);
+    const body = parseFloat(getComputedStyle(document.querySelector(':is(.ij-statement__text, .ij-row__text, .ij-card, .ij-trait, .ij-tour__step) p:not(.ij-label, .ij-numeral)')).fontSize);
     const imgs = [...document.querySelectorAll('main img')];
     const hero = document.querySelector('.ij-hero');
     const lazyWrong = imgs.filter(i => hero.contains(i) ? i.loading === 'lazy' : i.loading !== 'lazy').map(i => i.alt);
@@ -751,7 +808,9 @@ try {
     const navLinks = [...document.querySelectorAll('ij-nav a[slot="brand"], ij-nav a[slot="links"]')].map(a => getComputedStyle(a).color);
     const ft = document.querySelector('ij-footer').getBoundingClientRect(), ct = document.querySelector('main .ij-container').getBoundingClientRect();
     return { overflow: document.documentElement.scrollWidth - innerWidth, missing, low, h1: parseFloat(h1.fontSize),
-      face: h1.fontFamily, axes: h1.fontVariationSettings, body, lazyWrong, animations: document.getAnimations().length,
+      face: h1.fontFamily, axes: h1.fontVariationSettings, body, lazyWrong,
+      // A stage's scene fades in over its still; nothing else may move on load.
+      animations: document.getAnimations().filter(a => !a.effect.target.closest('.ij-stage__scene')).length,
       screensInARow: !hasTour || (screens.length > 1 && screens.every(t => t === screens[0])), bg: getComputedStyle(document.body).backgroundColor,
       ctaRatio: ratio(getComputedStyle(cta).color, getComputedStyle(cta).backgroundColor),
       navNoAccent: !navLinks.includes(swatch('--ij-color-accent-text')),
@@ -762,7 +821,8 @@ try {
   for (const [demo, bg, faceRe] of [['walkful', 'rgb(245, 239, 230)', /Fraunces/], ['wean', 'rgb(230, 236, 239)', /Instrument Sans/],
     ['wodrounds', 'rgb(11, 12, 13)', /JetBrains Mono/], ['its-mono-yo', 'rgb(13, 15, 19)', /JetBrains Mono/],
     ['anvil-workout', 'rgb(243, 243, 239)', /Outfit/], ['tonvault', 'rgb(245, 244, 238)', /JetBrains Mono/],
-    ['trimrpix', 'rgb(241, 240, 246)', /Bricolage Grotesque/], ['trimrpix-ios', 'rgb(241, 240, 246)', /Bricolage Grotesque/]]) {
+    ['trimrpix', 'rgb(241, 240, 246)', /Bricolage Grotesque/], ['trimrpix-ios', 'rgb(241, 240, 246)', /Bricolage Grotesque/],
+    ['echolume', 'rgb(0, 0, 0)', /Outfit/]]) {
     for (const [w, h, size] of [[1440, 900, 96], [375, 812, 52]]) {
       await p.viewport(w, h);
       await p.goto(`${base}/kit/${demo}.html`);
@@ -879,6 +939,131 @@ try {
     }
   }
   await p.viewport(1440, 900);
+
+  // The stage (#147): the same proof on the first screen, with the scene at its
+  // brightest and the buttons too. 768 is where the words move beside it, and
+  // where the scrim has the least room. Past the words the scene is untouched.
+  for (const [name, label, fill] of [['kit-stage-dark', 'an all-white scene on a dark site', 255], ['kit-stage-light', 'an all-black scene on a light site', 0]]) {
+    for (const [w, h] of [[1440, 900], [768, 1024], [375, 812]]) {
+      await p.viewport(w, h);
+      await p.goto(`${base}/fixture/${name}/index.html`);
+      await p.settle(600);
+      const st = await p.eval(`(() => {
+        const rgb = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+        const box = e => { const r = e.getBoundingClientRect(); return { x: Math.max(0, r.left), y: r.top + scrollY, width: Math.min(r.width, innerWidth - Math.max(0, r.left)), height: r.height }; };
+        const out = [...document.querySelectorAll('.ij-stage :is(h1, p, a, button)')].map(e => ({ text: e.textContent.trim().slice(0, 24), color: rgb(getComputedStyle(e).color), clip: box(e) }));
+        const words = box(document.querySelector('.ij-hero__text')), controls = box(document.querySelector('.ij-stage__controls'));
+        const s = document.createElement('style'); s.textContent = '.ij-stage * { color: transparent !important; text-decoration-color: transparent !important; } .ij-stage__toggle::before { visibility: hidden; }';
+        document.head.append(s);
+        return { out, live: document.querySelector('.ij-stage').classList.contains('is-live'), overflow: document.documentElement.scrollWidth - innerWidth,
+          open: innerWidth >= 768 ? { x: innerWidth - 40, y: 120, width: 20, height: 20 } : { x: innerWidth / 2, y: (words.y + words.height + controls.y) / 2 - 4, width: 8, height: 8 },
+          order: words.y + words.height <= controls.y };
+      })()`);
+      await p.settle(50);
+      const worst = [];
+      for (const t of st.out) {
+        // A button's rounded corners show the scene behind them, not under its words.
+        const c = { x: t.clip.x + 12, y: t.clip.y + 4, width: t.clip.width - 24, height: t.clip.height - 8 };
+        const px = pngPixels(await p.screenshot({ clip: t.clip.width > 60 ? c : t.clip }));
+        let min = Infinity;
+        for (let i = 0; i < px.data.length; i += px.channels) min = Math.min(min, contrast(t.color, [px.data[i], px.data[i + 1], px.data[i + 2]]));
+        worst.push([t.text, +min.toFixed(2)]);
+      }
+      const open = pngPixels(await p.screenshot({ clip: st.open }));
+      const shows = Math.abs(open.data[0] - fill) <= 6;
+      const low = worst.filter(([, r]) => r < 4.5);
+      check(`a stage at ${w}, ${label}: every word and button at AA on what is painted under it, the scene untouched past them`,
+        st.live && low.length === 0 && worst.length === 8 && shows && st.overflow <= 0 && st.order,
+        JSON.stringify({ worst, open: open.data[0], live: st.live, overflow: st.overflow, order: st.order }));
+    }
+  }
+
+  // Its signals: the drawing runs on screen, in a visible tab, until the visitor
+  // stops it, and the stop button is a button the keyboard reaches.
+  await p.viewport(1440, 900);
+  const stageState = `(() => { const s = document.querySelector('.ij-stage'), b = s.querySelector('.ij-stage__toggle'), l = s.querySelector('.ij-stage__live');
+    return { log: window.__log.join(), live: s.classList.contains('is-live'), opacity: getComputedStyle(l).opacity, still: s.querySelector('.ij-stage__still').getBoundingClientRect().height > 100,
+      button: b && b.getClientRects().length ? b.textContent : null, focused: document.activeElement === b }; })()`;
+  const onStage = async (kind, motion = 'no-preference') => {
+    await p.media([{ name: 'prefers-reduced-motion', value: motion }]);
+    await p.goto(`${base}/fixture/kit-stage-${kind}/index.html`);
+    await p.settle(600);
+    return p.eval(stageState);
+  };
+  const s0 = await onStage('plain');
+  await p.key('Tab'); await p.key('Enter'); await p.settle(100);
+  const s1 = await p.eval(stageState);
+  await p.eval('scrollTo(0, 2500)'); await p.settle(150); await p.eval('scrollTo(0, 0)'); await p.settle(150);
+  const s2 = await p.eval(stageState);
+  await p.key('Enter'); await p.settle(100);
+  const s3 = await p.eval(stageState);
+  check('the stage starts its scene over the still, and the first Tab and Enter stop it, holding the picture; it stays stopped until pressed again',
+    s0.log === 'start' && s0.live && s0.opacity === '1' && s0.button === 'Stop the scene' &&
+    s1.focused && s1.log === 'start,stop' && s1.button === 'Play the scene' && s1.live && s2.log === s1.log && s3.log === 'start,stop,start' && s3.button === 'Stop the scene',
+    JSON.stringify([s0, s1, s2, s3]));
+  await onStage('plain');
+  await p.eval('scrollTo(0, 2500)'); await p.settle(150);
+  const away = await p.eval(stageState);
+  await p.eval('scrollTo(0, 0)'); await p.settle(150);
+  await p.eval(`Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'))`);
+  const tabbed = await p.eval(stageState);
+  check('the stage stops when it leaves the screen and when its tab is hidden, and starts when it is back',
+    away.log === 'start,stop' && tabbed.log === 'start,stop,start,stop' && tabbed.button === 'Stop the scene', JSON.stringify([away, tabbed]));
+  const r0 = await onStage('plain', 'reduce');
+  await p.eval(`document.querySelector('.ij-stage__toggle').click()`); await p.settle(100);
+  const r1 = await p.eval(stageState);
+  await onStage('plain');
+  await p.media([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.settle(150);
+  const r2 = await p.eval(stageState);
+  check('under reduce motion the stage is its still until the visitor asks, and turning it on brings the still back',
+    r0.log === '' && !r0.live && r0.opacity === '0' && r0.still && r0.button === 'Play the scene' && r1.log === 'start' && r1.live &&
+    r2.log === 'start,stop' && !r2.live && r2.button === 'Play the scene', JSON.stringify([r0, r1, r2]));
+  const u0 = await onStage('unready');
+  await onStage('plain');
+  await p.eval(`document.querySelector('canvas').removeAttribute('data-ready')`); await p.settle(100);
+  const lost = await p.eval(stageState);
+  check('a canvas that never draws, or loses its context, leaves the still and no button',
+    u0.log === '' && !u0.live && u0.still && u0.button === null && lost.log === 'start,stop' && !lost.live && lost.button === null, JSON.stringify([u0, lost]));
+  const errorsBefore = p.console.length;
+  const b0 = await onStage('buttonless');
+  check('a moving scene without a stop button never starts, and says why',
+    b0.log === '' && !b0.live && p.console.slice(errorsBefore).some(m => m.type === 'error' && m.text.includes('ij-stage__toggle')), JSON.stringify(b0));
+  const v0 = await onStage('video');
+  await p.eval('scrollTo(0, 2500)'); await p.settle(150);
+  const v1 = await p.eval(stageState);
+  const v2 = await onStage('refused');
+  check('a video on the stage plays and pauses the same way, and a refused one leaves the still and an offer to play',
+    v0.log === 'play,start' && v0.live && v1.log === 'play,start,pause,stop' && !v2.live && v2.button === 'Play the scene', JSON.stringify([v0, v1, v2]));
+  await p.media([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+
+  // Echolume (#147), the first site to use it: the words and the store button
+  // before the scene on a phone, ten stills, a clip that waits for a press, and
+  // lime only on the chosen control. Then a visitor whose system is dark.
+  for (const [w, h, row] of [[1440, 900, 5], [375, 812, 2]]) {
+    await p.viewport(w, h);
+    await p.goto(`${base}/kit/echolume.html`);
+    await p.eval('document.fonts.ready');
+    await p.settle(500);
+    const el = await p.eval(`(() => {
+      const top = e => e.getBoundingClientRect().top, bottom = e => e.getBoundingClientRect().bottom, $ = s => document.querySelector(s);
+      const stills = [...document.querySelectorAll('.ij-still')], clip = $('.ij-clip video');
+      const lime = [...document.querySelectorAll('main *')].filter(e => e.getClientRects().length && (getComputedStyle(e).backgroundColor === 'rgb(208, 255, 0)' ||
+        (getComputedStyle(e).color === 'rgb(208, 255, 0)' && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()))));
+      return { live: $('.ij-stage').classList.contains('is-live'), stop: $('.ij-stage__toggle').textContent, stopEnds: Math.round(bottom($('.ij-stage__toggle'))), store: Math.round(bottom($('#hero .ij-store'))), controls: Math.round(top($('.ij-stage__controls'))),
+        stills: stills.length, row: stills.filter(s => Math.abs(top(s) - top(stills[0])) < 2).length,
+        clip: clip.controls && !clip.autoplay && !clip.muted && clip.preload === 'none' && clip.paused && !!clip.poster,
+        lime: lime.map(e => e.tagName + '.' + e.className + (e.ariaPressed ? '[' + e.ariaPressed + ']' : '')) };
+    })()`);
+    check(`Echolume at ${w}: the scene runs with its stop button on the first screen, the words and the store button come first, ten stills ${row} a row, the clip waits for a press, lime only on the chosen control`,
+      el.live && el.stop === 'Stop the scene' && el.stopEnds <= h && el.store <= h && (w > 375 || el.controls - el.store >= 200) && el.stills === 10 && el.row === row && el.clip &&
+      el.lime.join() === 'BUTTON.ij-button[true]', JSON.stringify(el));
+  }
+  await p.viewport(1440, 900);
+  await p.goto(`${base}/nojs/kit/echolume.html`);
+  await p.settle(300);
+  const bare = await p.eval(`(() => { const shown = s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length;
+    const i = document.querySelector('.ij-stage__still'); return { still: i.getBoundingClientRect().height, buttons: shown('main button'), live: getComputedStyle(document.querySelector('.ij-stage__live')).opacity }; })()`);
+  check('Echolume without JavaScript: the still fills the first screen, and no button that would do nothing', bare.still >= 600 && bare.buttons === 0 && bare.live === '0', JSON.stringify(bare));
 
   // It's mono (#83): a Mac window clipped to its own corners, at a hair over
   // the captures' 1.9% so a video's black-masked corners never show, with the
@@ -1262,7 +1447,7 @@ try {
   await p.goto(`${base}/fixture/footer-justify/index.html`);
   await p.settle(150);
   const hoverPrimary = await p.eval(`getComputedStyle(document.querySelector('ij-footer')).getPropertyValue('--_hover').trim()`);
-  // Echolume's text-safe accent by day is the olive beside its lime (#116).
+  // It's 404's text-safe accent by day is the olive beside its lime (#132).
   check('footer hover is the site\'s text-safe accent under an identity sheet, primary without',
     /^(#4A5900|rgb\(74, 89, 0\))$/i.test(hoverAccent) && /^(#A435D2|rgb\(164, 53, 210\))$/i.test(hoverPrimary),
     `with sheet ${hoverAccent}, without ${hoverPrimary}`);

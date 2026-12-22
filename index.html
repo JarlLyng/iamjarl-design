@@ -261,11 +261,17 @@
           <figcaption class="small"><a href="./kit/trimrpix.html">TrimrPix</a>: a Mac app, a cool light ground, Bricolage Grotesque, lime as a highlighter, before and after</figcaption></figure>
         <figure class="card"><iframe src="./kit/trimrpix-ios.html" title="The kit with TrimrPix for iOS' identity" loading="lazy"></iframe>
           <figcaption class="small"><a href="./kit/trimrpix-ios.html">TrimrPix for iOS</a>: the same ground and face, the magenta, before and after</figcaption></figure>
+        <figure class="card"><iframe src="./kit/echolume.html" title="The kit with Echolume's identity, dark" loading="lazy"></iframe>
+          <figcaption class="small"><a href="./kit/echolume.html">Echolume</a>: a Mac app, dark only, Outfit, a scene on the first screen that moves until you stop it</figcaption></figure>
       </div>
       <div class="table-wrap"><table class="small" id="kit-sections">
         <thead><tr><th>Section</th><th>Classes</th><th>Without JavaScript, or with reduced motion</th></tr></thead>
         <tbody>
           <tr><td>Hero, split or centred</td><td><code>.ij-hero--split</code> <code>.ij-hero--centred</code></td><td>Statement, line, store button and the phone, all in the served HTML</td></tr>
+          <tr><td>A scene on the first screen</td><td><code>.ij-stage</code> <code>.ij-stage__live</code> <code>.ij-stage__toggle</code></td><td>The still photo, the words and the store button. With <code>dist/kit/stage.js</code> and the site's own drawing: it runs on screen until the visitor stops it. Under reduced motion it waits for a press</td></tr>
+          <tr><td>The page's own buttons</td><td><code>.ij-button</code> <code>.ij-buttons</code></td><td>Served hidden when they need a script</td></tr>
+          <tr><td>A clip with its sound</td><td><code>.ij-clip</code></td><td>The browser's own player with a poster; nothing loads or sounds before a press</td></tr>
+          <tr><td>Many stills</td><td><code>.ij-stills</code> <code>.ij-still</code></td><td>Static</td></tr>
           <tr><td>The phone</td><td><code>.ij-phone</code> <code>.ij-phone__screen</code> <code>video.ij-loop</code></td><td>Straight, never tilted. A generic CSS frame until the drawn one lands. A screen recording shows its poster, and plays on screen only with the module and motion allowed</td></tr>
           <tr><td>Statements, one drawing each</td><td><code>.ij-statements</code> <code>.ij-statement</code> <code>.ij-drawing</code></td><td>Static; the drawing is an SVG in the page</td></tr>
           <tr><td>Frameless pieces</td><td><code>.ij-bento</code> <code>.ij-rows</code> <code>.ij-card</code></td><td>Static</td></tr>
