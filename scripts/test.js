@@ -417,6 +417,22 @@ check('every app is reachable from at least 3 footers', (() => {
 check('side projects can be opted in',
   selectLinks(registry, 'tonvault', { include: ['shipped', 'side-project'] })
     .links.some(a => a.id === 'beertuner'));
+// An upcoming app (#138): its own site gets a whole footer, no other site links
+// to it, and nobody's footer changes because it is in the registry.
+const soon = { id: 'soon', name: 'Soon', url: 'https://soon.test', category: 'images', status: 'upcoming', listed: true };
+check('an upcoming app gets its own footer, and changes nobody else\'s until it ships', (() => {
+  const withSoon = { ...registry, apps: [...registry.apps, soon] };
+  const own = selectLinks(withSoon, 'soon');
+  const others = registry.apps.filter(a => a.id !== 'soon');
+  return own.links.length >= 5 && !own.links.some(l => l.id === 'soon') &&
+    others.every(a => JSON.stringify(ids(selectLinks(withSoon, a.id))) === JSON.stringify(ids(selectLinks(registry, a.id)))) &&
+    selectLinks({ ...registry, apps: [...registry.apps, { ...soon, status: 'shipped' }] }, 'trimrpix').links.some(l => l.id === 'soon');
+})());
+check('It\'s chopped links the music apps, and no footer links it yet', (() => {
+  const own = ids(selectLinks(registry, 'its-chopped-yo'));
+  return ['its-mono-yo', 'tonvault', 'made-by-human', 'iamjarl'].every(id => own.includes(id)) &&
+    registry.apps.every(a => !ids(selectLinks(registry, a.id)).includes('its-chopped-yo'));
+})());
 check('an unknown id throws rather than rendering nothing', (() => {
   try { selectLinks(registry, 'nope'); return false; } catch { return true; }
 })());
@@ -496,7 +512,7 @@ check('every field the footer reads survives the projection',
   bundledRegistry.apps.some(a => a.category && a.listed),
   'projecting away a field the selection needs would silently empty a footer');
 
-const shipped = registry.apps.filter(a => a.status === 'shipped');
+const shipped = registry.apps.filter(a => ['shipped', 'upcoming'].includes(a.status));
 let fragProblems = [];
 for (const app of shipped) {
   let frag;
@@ -515,7 +531,7 @@ for (const app of shipped) {
   if (anchors !== hrefs.length) fragProblems.push(`${app.id}: an anchor is missing slot="cross-links"`);
   if (!frag.includes('registry updated')) fragProblems.push(`${app.id}: no registry date stamp`);
 }
-check(`a fragment per shipped app (${shipped.length})`, fragProblems.length === 0,
+check(`a fragment per shipped or upcoming app (${shipped.length})`, fragProblems.length === 0,
   fragProblems.slice(0, 3).join('; '));
 check('fragments never link the site to itself', shipped.every(a =>
   !read(`dist/footers/${a.id}.html`).includes(`"${a.url}"`)));
