@@ -34,7 +34,7 @@ A scene for the first screen, with Echolume, now dark only, as the first site to
   - `dist/css/tokens.css`, `dist/identity/echolume.css`, `dist/fonts/outfit.css` and `dist/kit/kit.css`;
   - `dist/components/ij-nav.js`, `dist/components/ij-footer.js`, `dist/kit/kit.js` (the window that stays) and `dist/kit/stage.js` (the scene);
   - the store fragments `echolume.en.white.html` in the hero, `echolume.en.footer.white.html` in the closing and `echolume.en.nav.html` in the nav.
-  - Its current page keeps its pinned version until then: the new identity sheet turns it dark for every visitor.
+  - Its current pages, already dark, keep their pinned version until then: the new identity sheet turns their blue-green accent lime and changes the card colour.
 - **Everyone else: nobody.** A site takes the new rules when its own redesign is decided.
 
 ## [1.42.1] — 2026-12-22
