@@ -248,11 +248,11 @@ ${FULL_NAV.replace('<ij-nav>', '<ij-nav cta-after="#hero-cta">')}
   // badge points at the site's own copy, /assets/iamjarl-design@vX.Y.Z/, which
   // this server serves from the repo the way a self-hosted site does (#104).
   'store-fragment': page({ nav: false, body: `<main id="main">${
-    fs.readFileSync(path.join(ROOT, 'dist/store/wodrounds.da.html'), 'utf-8')}</main>` }),
+    fs.readFileSync(path.join(ROOT, 'dist/store/walkful.da.html'), 'utf-8')}</main>` }),
   // An always-dark site's closing call to action, pasted by hand with no module:
   // the white, midpage variant must be right in the served HTML alone (#63).
   'store-tone': page({ nav: false, body: `<main id="main" style="background: #000">${
-    fs.readFileSync(path.join(ROOT, 'dist/store/wodrounds.da.midpage.white.html'), 'utf-8')}</main>` }),
+    fs.readFileSync(path.join(ROOT, 'dist/store/walkful.da.midpage.white.html'), 'utf-8')}</main>` }),
   // An app in two stores (#127), with the kit's styles and no JavaScript.
   'store-two': page({ nav: false, body: `<link rel="stylesheet" href="/dist/kit/kit.css"><main id="main" class="ij-container" style="padding-inline: 0">${
     fs.readFileSync(path.join(ROOT, 'dist/store/wean-nicotine.en.html'), 'utf-8')}</main>` }),
@@ -262,8 +262,8 @@ ${FULL_NAV.replace('<ij-nav>', '<ij-nav cta-after="#hero-cta">')}
 ${fs.readFileSync(path.join(ROOT, 'dist/store/wean-nicotine.en.nav.html'), 'utf-8')}</ij-nav><main id="main"></main>` }),
   'store-element': page({ nav: false, body: `<script type="module" src="/dist/components/ij-store-cta.js"></script>
 <ij-store-cta id="from-registry" app="tonvault" placement="midpage"></ij-store-cta>
-<ij-store-cta id="pinned" app="wodrounds" tone="white">${
-    fs.readFileSync(path.join(ROOT, 'dist/store/wodrounds.en.html'), 'utf-8')}</ij-store-cta>
+<ij-store-cta id="pinned" app="anvil-workout" tone="white">${
+    fs.readFileSync(path.join(ROOT, 'dist/store/anvil-workout.en.html'), 'utf-8')}</ij-store-cta>
 <ij-store-cta id="unknown" app="nope"></ij-store-cta>` }),
 
   // Every identity's footer with labels and fineprint (#98), and one on the
@@ -723,13 +723,12 @@ try {
   check('the fragment works without JavaScript: badge loaded at 40 px, link and event in place',
     frag.loaded && frag.height === 40 && frag.href.includes('pt=128512007') && frag.event === 'store-click' && frag.placement === 'hero',
     JSON.stringify(frag));
-  // The price and the OS floor are WODrounds' in the registry, so a release that
-  // changes either needs no edit here (#109).
-  const wod = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps.json'), 'utf-8')).apps.find(a => a.id === 'wodrounds').store;
+  // The OS floor is Walkful's in the registry, so a release that changes it
+  // needs no edit here (#109).
+  const walk = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps.json'), 'utf-8')).apps.find(a => a.id === 'walkful').store;
   check('the Danish page gets the Danish badge, alt text and facts',
     /app-store-black-da-dk\.svg$/.test(frag.src) && frag.alt === 'Hent i App Store' &&
-    // Apple writes the price with a no-break space before the currency; keep it, compare loosely.
-    frag.facts.replace(/\s/g, ' ') === `${wod.price.dk} engangskøb · iOS ${wod.minOS.replace(/(\.0)+$/, '')} eller nyere`.replace(/\s/g, ' '),
+    frag.facts === `Gratis · iOS ${walk.minOS.replace(/(\.0)+$/, '')} eller nyere`,
     `${frag.src} · ${frag.alt} · ${frag.facts}`);
   await p.media([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await p.goto(`${base}/fixture/store-fragment/index.html?dark`);
@@ -911,9 +910,10 @@ try {
   await p.settle(200);
   const dk = await p.eval(kitProbe);
   dk.missing = dk.missing.filter(sel => !notOn.wodrounds.includes(sel));
-  const badge = await p.eval(`[...document.querySelectorAll('.ij-store-badge img')].every(i => /app-store-white-/.test(i.src))`);
-  check('the WODrounds example reads the same for a visitor in dark mode: every section, every text at AA, the white badge',
-    dk.missing.length === 0 && dk.low.length === 0 && dk.bg === 'rgb(11, 12, 13)' && dk.ctaRatio >= 4.5 && dk.wordmarkFits && badge,
+  const badge = await p.eval(`[...document.querySelectorAll('.ij-store-badge img')].map(i => i.src.split('/').pop()).join()`);
+  check('the WODrounds example reads the same for a visitor in dark mode: every section, every text at AA, both badges black, as beside another store\'s (#154)',
+    dk.missing.length === 0 && dk.low.length === 0 && dk.bg === 'rgb(11, 12, 13)' && dk.ctaRatio >= 4.5 && dk.wordmarkFits &&
+    badge === Array(2).fill('app-store-black-en-us.svg,google-play-en-us.svg').join(),
     JSON.stringify({ missing: dk.missing, low: dk.low, bg: dk.bg, cta: dk.ctaRatio, badge }));
   await p.media([{ name: 'prefers-color-scheme', value: 'light' }]);
   await p.goto(`${base}/fixture/kit-dark-drawing/index.html`);

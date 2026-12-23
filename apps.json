@@ -127,7 +127,7 @@
       "id": "wodrounds",
       "name": "WODrounds",
       "url": "https://wodrounds.iamjarl.com",
-      "platform": "iPhone, iPad, Watch, Mac, TV",
+      "platform": "iPhone, iPad, Watch, Mac, TV, Android",
       "category": "fitness",
       "icon": { "family": "iphone", "darkLine": "#D0FF00" },
       "status": "shipped",
@@ -165,6 +165,19 @@
           "nb",
           "sv"
         ]
+      },
+      "play": {
+        "id": "com.iamjarl.wodrounds",
+        "minOS": "10",
+        "price": {
+          "us": "$2.99",
+          "dk": "29,00 kr",
+          "de": "2,99 €",
+          "es": "2,99 €",
+          "fr": "2,99 €",
+          "no": "39,00 kr",
+          "se": "39,00 kr"
+        }
       }
     },
     {

@@ -1394,6 +1394,12 @@ check(`every store fragment matches the registry (${storeAppsReg.reduce((n, a) =
   check('Wean\'s button shows both stores at the price they share, from Android 7 (#127)',
     appFacts(wean, 'en').replace(/\u00a0/g, ' ') === `${wean.store.price.us} once · iOS ${wean.store.minOS} or later · Android ${wean.play.minOS.replace(/(\.0)+$/, '')} or later` &&
     JSON.parse(read('dist/store/wean-nicotine.da.offer.json')).length === 2 && /Android/.test(wean.platform));
+  const wod = registry.apps.find(a => a.id === 'wodrounds');
+  check('WODrounds\' button shows both stores in all its languages, at one price, from Android 10 (#154)',
+    wod.store.locales.length === 7 && /Android/.test(wod.platform) && wod.store.locales.every(code => {
+      const html = read(`dist/store/wodrounds.${code}.html`);
+      return html.includes(`/${badgeFile('google-play', code, 'black')}"`) && /Android\u00a010/.test(appFacts(wod, code)) && !appFacts(wod, code).includes('Google Play:');
+    }) && appFacts(wod, 'da').replace(/\u00a0/g, ' ') === `${wod.store.price.dk.replace(/\u00a0/g, ' ')} engangskøb · iOS 17 eller nyere · Android 10 eller nyere`);
   const edwell = registry.apps.find(a => a.id === 'edwell');
   check('Edwell\'s facts line is the one its holding page already shows, and its Offer is the $9.99 unlock (#114)',
     factsLine(edwell.store, 'en') === 'Free to try for 14 days, then $9.99 once · macOS 14 or later' &&

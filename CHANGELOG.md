@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.46.0] — 2026-12-23
+
+WODrounds shows both its stores, the App Store and Google Play (#154).
+
+### Added
+- **WODrounds' `play` entry** in `apps.json`: from Android 10, at the same prices as in the App Store in its seven countries. Its store fragments, README block, nav link and `offer.json` now carry both stores, in all seven languages.
+
+### Changed
+- **WODrounds' badges are black,** also on its dark page. That is Apple's rule beside another platform's badge, so its `.white` files now show the black ones too.
+- **WODrounds' example page** has both badges and says that the app is on Android.
+- **The README's examples of an app in one store** are now Anvil Workout.
+
+### Who should move
+- **WODrounds:** take v1.46.0, and remove the site's own link to Google Play where the new badge now stands beside it.
+- **Everyone else: nobody.** No other app's fragments or links change.
+
 ## [1.45.0] — 2026-12-23
 
 Google Play as a second store, with Wean Nicotine as the first app to show both (#127).
@@ -1825,6 +1841,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.46.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.46.0
 [1.45.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.45.0
 [1.44.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.44.0
 [1.43.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.1
