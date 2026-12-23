@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseColor, contrastRatio, deltaEOK } from './color.js';
-import { LOCALES, OS_OVERRIDES, badgeFile, factsLine, offer, storeLink } from '../components/store.js';
+import { LOCALES, OS_OVERRIDES, appFacts, badgeFile, factsLine, offer, storeLink, storesOf } from '../components/store.js';
 import { identityFor, MODES, COLOR_FIELDS, PANELS } from '../components/identity.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -544,7 +544,7 @@ function validateApps(tokensRef) {
     if (!['shipped', 'upcoming', 'side-project'].includes(a.status)) problems.push(`${a.id}: unknown status "${a.status}"`);
     // Store facts are checked against the App Store every week and printed on
     // buttons, so they arrive with the listing, when the app becomes shipped.
-    if (a.status === 'upcoming' && a.store) problems.push(`${a.id}: an upcoming app has no store yet; set it to "shipped" when it is in one`);
+    if (a.status === 'upcoming' && (a.store || a.play)) problems.push(`${a.id}: an upcoming app carries no store facts; set it to "shipped" when it is in every store it launches in`);
 
     // An app is either in a known category or marked always — never neither,
     // or it can never be selected and silently disappears from every footer.
@@ -661,8 +661,10 @@ function validateStores(apps) {
   const ID = { 'app-store': /^\d{9,10}$/, 'mac-app-store': /^\d{9,10}$/, 'chrome-web-store': /^[a-p]{32}$/ };
   const badgeDir = path.join(__dirname, '..', 'badges');
   const withStore = apps.filter(a => a.store);
+  const lonePlay = apps.filter(a => a.play && !a.store);
   let problems = 0;
   const bad = (a, msg) => { fail(`${a.id}.store: ${msg}`); problems++; };
+  for (const a of lonePlay) bad(a, 'play goes beside a store entry, and there is none');
   for (const a of withStore) {
     const s = a.store;
     if (!ID[s.platform]) { bad(a, `unknown platform "${s.platform}"`); continue; }
@@ -682,6 +684,21 @@ function validateStores(apps) {
       // offer() reads the price as a number for the JSON-LD, so a price it cannot
       // read would put a wrong one in the structured data.
       try { factsLine(s, code); storeLink(s); offer(s, code); } catch (e) { bad(a, e.message); }
+    }
+    // The Google Play listing beside it (#127), in the same page languages.
+    if (a.play) {
+      const p = storesOf(a)[1];
+      if (s.platform !== 'app-store') bad(a, `play goes beside an App Store entry, not ${s.platform}`);
+      if (!/^[a-z]\w*(\.[a-z]\w*)+$/i.test(String(p.id))) bad(a, `play.id "${p.id}" is not a package name`);
+      if (!/^\d+(\.\d+){0,2}$/.test(String(p.minOS))) bad(a, `play.minOS "${p.minOS}" is not a version`);
+      if (!/\bAndroid\b/.test(a.platform)) bad(a, `it is on Google Play, so its platform must name Android, not only "${a.platform}"`);
+      for (const code of s.locales.filter(c => LOCALES[c])) {
+        const price = p.price?.[LOCALES[code].front];
+        if (typeof price !== 'string' || !(price === 'Free' || /\d/.test(price))) bad(a, `no ${LOCALES[code].front} price on Google Play for locale "${code}"`);
+        const f = badgeFile('google-play', code);
+        if (!fs.existsSync(path.join(badgeDir, f))) bad(a, `badges/${f} is missing for locale "${code}"`);
+        try { appFacts(a, code); storeLink(p); offer(p, code); } catch (e) { bad(a, e.message); }
+      }
     }
     if (s.iphoneSibling) {
       const sib = apps.find(x => x.id === s.iphoneSibling);

@@ -19,7 +19,7 @@ import { identitySheetCss } from './css-modes.js';
 import { SCENES } from '../kit/scenes.js';
 import { ITS_MONO_DRAWINGS } from '../kit/drawings/its-mono-yo.js';
 import { NAV_ALPHA, NAV_COLLAPSE_BELOW, MAX_LINKS, currentIndex, heroOnScreen, navWarnings } from '../components/nav-rules.js';
-import { storeLink, factsLine, badgeFile, badgeHeight, badgeAlt, smartBannerHtml, fragmentName, offer, PLACEMENTS, TONES, LOCALES } from '../components/store.js';
+import { storeLink, factsLine, badgeFile, badgeHeight, badgeAlt, smartBannerHtml, fragmentName, offer, storesOf, appFacts, appOffers, playPrice, PLACEMENTS, TONES, LOCALES } from '../components/store.js';
 import { LABELS, labelsFor, PROJECTS_ID } from '../components/labels.js';
 import { filesToWarm } from './warm-cdn.js';
 import { iconApps, iconBundle, readMotif, motifExtent, motifLayers, FAMILY_OF_STORE, exportApps, iconExports, readSmallMotif } from './icons.js';
@@ -1169,6 +1169,44 @@ check('a trial on a paid app, without an unlock price, of no days, or in a local
 check('the localised App Store badge, the English Mac badge', badgeFile('app-store', 'da', 'black') === 'app-store-black-da-dk.svg' &&
   badgeFile('mac-app-store', 'da', 'white') === 'mac-app-store-white-en-us.svg');
 
+// An app on Google Play too (#127).
+{
+  const both = { id: 'both', name: 'Both', url: 'https://both.test', store: ios, play: { id: 'com.test.both', minOS: '7.0', price: { us: '$2.99', dk: '29,00\u00a0kr.' } } };
+  const play = storesOf(both)[1];
+  const facts = (app, code) => appFacts(app, code).replace(/\u00a0/g, ' ');
+  check('Google Play\'s link names the site or the README, in the parameter Play Console reads and in the referrer (#127)',
+    storeLink(play) === 'https://play.google.com/store/apps/details?id=com.test.both&utm_source=site&utm_medium=web&referrer=utm_source%3Dsite%26utm_medium%3Dweb' &&
+    storeLink(play, 'github').includes('&utm_source=github&') && storeLink(play, 'github').endsWith('referrer=utm_source%3Dgithub%26utm_medium%3Dweb'));
+  check('two stores at one price: the price once, then both systems, however each store writes it (#127)',
+    facts(both, 'en') === '$2.99 once · iOS 16 or later · Android 7 or later' &&
+    facts(both, 'da') === '29,00 kr engangskøb · iOS 16 eller nyere · Android 7 eller nyere');
+  check('at two prices, each store gets its own (#127)',
+    facts({ ...both, play: { ...both.play, price: { us: '$3.49' } } }, 'en') === 'App Store: $2.99 once, iOS 16 or later · Google Play: $3.49 once, Android 7 or later' &&
+    facts({ ...both, store: { ...ios, price: { us: 'Free' }, trial: { days: 14, then: { us: '$2.99' } } } }, 'en') ===
+      'App Store: Free to try for 14 days, then $2.99 once, iOS 16 or later · Google Play: $2.99 once, Android 7 or later');
+  check('each system stays on one line, so a long facts line breaks between them (#127)',
+    appFacts(both, 'da').split(' · ').slice(1).join('|') === 'iOS\u00a016\u00a0eller\u00a0nyere|Android\u00a07\u00a0eller\u00a0nyere');
+  check('an Offer per store, each at its plain listing; an app in one store keeps the one Offer (#127)', (() => {
+    const list = appOffers(both, 'da');
+    return Array.isArray(list) && list.length === 2 && list.every(o => o['@type'] === 'Offer' && o.price === '29.00' && o.priceCurrency === 'DKK') &&
+      list[0].url === 'https://apps.apple.com/app/id6759229877' && list[1].url === 'https://play.google.com/store/apps/details?id=com.test.both' &&
+      !Array.isArray(appOffers({ store: ios }, 'da'));
+  })());
+  check('a Google Play page\'s price is read from its JSON-LD, and a page without one gives none (#127)',
+    playPrice('<script type="application/ld+json" nonce="x">{"@type":"SoftwareApplication","offers":[{"@type":"Offer","price":"29","priceCurrency":"DKK"}]}</script>')?.price === '29' &&
+    playPrice('<script type="application/ld+json">{"@type":"Organization"}</script><script type="application/ld+json">not json</script>') === null);
+  const missing = Object.keys(LOCALES).filter(c => !fs.existsSync(path.join(ROOT, 'badges', badgeFile('google-play', c))) || (c !== 'en' && badgeAlt('google-play', c) === LOCALES.en.alt['google-play']));
+  check('the Google Play badge in every store language, with its own words, one colour, and as tall as Apple\'s (#127)',
+    missing.length === 0 && badgeFile('google-play', 'da', 'white') === badgeFile('google-play', 'da', 'black') && badgeHeight('google-play') === badgeHeight('app-store'), missing.join(', '));
+  // The files are Google's, untouched: their colours, no more, and no script.
+  const redone = Object.values(LOCALES).map(l => `badges/google-play-${l.badge}.svg`).filter(f => {
+    const svg = read(f);
+    return !svg.includes('viewBox="0 0 238.96 70.87"') || /<script|<image|href=/i.test(svg) ||
+      [...new Set(svg.match(/#[0-9a-f]{3,6}\b/gi).map(c => c.toLowerCase()))].sort().join() !== '#34a853,#4285f4,#a6a6a6,#ea4335,#fbbc04,#fff';
+  });
+  check('Google\'s badge files are as published (#127)', redone.length === 0, redone.join(', '));
+}
+
 // --- App icons (#124) ---
 // One Icon Composer bundle per app, from a motif in icons/ and its family in
 // tokens.json. Icon Composer is not on the CI runner, so these check what can be
@@ -1288,20 +1326,29 @@ console.log('\nApp icons:');
 const storeAppsReg = registry.apps.filter(a => a.status === 'shipped' && a.store);
 const fragmentProblems = [];
 for (const a of storeAppsReg) {
+  // An app in two stores (#127): both links, the App Store's first, and both
+  // badges black in every tone.
+  const stores = storesOf(a), two = stores.length > 1;
+  const inOrder = (html, parts) => parts.every((x, i) => html.indexOf(x) >= 0 && (i === 0 || html.indexOf(x) > html.indexOf(parts[i - 1])));
+  const hrefs = ct => stores.map(s => `href="${storeLink(s, ct).replace(/&/g, '&amp;')}"`);
   for (const code of a.store.locales) {
     const href = storeLink(a.store).replace(/&/g, '&amp;');
+    const blacks = stores.map(s => badgeFile(s.platform, code, 'black'));
     for (const placement of PLACEMENTS) {
       for (const tone of [undefined, ...TONES]) {
         const name = fragmentName(a.id, code, { placement, tone });
         if (!fs.existsSync(path.join(ROOT, 'dist/store', name))) { fragmentProblems.push(`${name} missing`); continue; }
         const html = read(`dist/store/${name}`);
-        if (!html.includes(`href="${href}"`)) fragmentProblems.push(`${name}: link`);
-        if (!html.includes(`<p class="ij-store-facts">${factsLine(a.store, code)}</p>`)) fragmentProblems.push(`${name}: facts`);
-        if (!/data-umami-event="store-click"/.test(html) || !html.includes(`data-umami-event-locale="${code}"`)) fragmentProblems.push(`${name}: event`);
+        if (!inOrder(html, hrefs()) || (html.match(/<a /g) ?? []).length !== stores.length) fragmentProblems.push(`${name}: link`);
+        if (!html.includes(`<p class="ij-store-facts">${appFacts(a, code)}</p>`)) fragmentProblems.push(`${name}: facts`);
+        if (!inOrder(html, stores.map(s => `data-umami-event="store-click" data-umami-event-store="${s.platform}"`)) || !html.includes(`data-umami-event-locale="${code}"`)) fragmentProblems.push(`${name}: event`);
         if (!html.includes(`data-umami-event-placement="${placement}"`)) fragmentProblems.push(`${name}: placement`);
         if (!html.includes(`height="${badgeHeight(a.store.platform)}"`)) fragmentProblems.push(`${name}: badge height`);
         // A fixed tone is one <img> of that tone and nothing for the browser to swap.
-        const ok = tone
+        const ok = two
+          ? !html.includes('<source') && inOrder(html, blacks.map(f => `/${f}"`)) && html === read(`dist/store/${fragmentName(a.id, code, { placement })}`) &&
+            (html.match(/<div/g) ?? []).length === 1
+          : tone
           ? !html.includes('<source') && html.includes(`/${badgeFile(a.store.platform, code, tone)}"`)
           : html.includes(`srcset="`) && html.includes(`/${badgeFile(a.store.platform, code, 'white')}"`) &&
             html.includes(`/${badgeFile(a.store.platform, code, 'black')}"`);
@@ -1316,9 +1363,10 @@ for (const a of storeAppsReg) {
     if (!fs.existsSync(path.join(ROOT, n))) { fragmentProblems.push(`${n} missing`); continue; }
     const nav = read(n);
     if (!nav.includes(`href="${href}"`)) fragmentProblems.push(`${a.id}.${code}.nav: link`);
+    if (two ? !nav.includes(` data-ij-android="${storeLink(stores[1]).replace(/&/g, '&amp;')}">`) : nav.includes('data-ij-android')) fragmentProblems.push(`${a.id}.${code}.nav: Android`);
     if (!/\n<a slot="cta"[^>]*data-umami-event-placement="nav"/.test(nav)) fragmentProblems.push(`${a.id}.${code}: nav fragment`);
     const o = `dist/store/${a.id}.${code}.offer.json`;
-    if (!fs.existsSync(path.join(ROOT, o)) || JSON.stringify(JSON.parse(read(o))) !== JSON.stringify(offer(a.store, code))) fragmentProblems.push(`${o}: offer`);
+    if (!fs.existsSync(path.join(ROOT, o)) || JSON.stringify(JSON.parse(read(o))) !== JSON.stringify(appOffers(a, code))) fragmentProblems.push(`${o}: offer`);
     // The README's block (#107): GitHub's campaign, the badge in both tones from
     // this release's tag, the facts line and the site, as one HTML block.
     const r = `${a.id}.${code}.readme.md`;
@@ -1326,12 +1374,13 @@ for (const a of storeAppsReg) {
     const md = read(`dist/store/${r}`);
     const tag = `https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v${tokens.meta.version}/badges/`;
     if (!md.startsWith(`<!-- IAMJARL README store block for ${a.name} (${code}). Generated from apps.json, v${tokens.meta.version}. Do not edit. -->\n<p>\n`)) fragmentProblems.push(`${r}: first line`);
-    if (!md.includes(`<a href="${storeLink(a.store, 'github').replace(/&/g, '&amp;')}">`)) fragmentProblems.push(`${r}: link`);
-    if (!md.includes(`<source media="(prefers-color-scheme: dark)" srcset="${tag}${badgeFile(a.store.platform, code, 'white')}">`) ||
+    if (!inOrder(md, hrefs('github'))) fragmentProblems.push(`${r}: link`);
+    if (two ? md.includes('<source') || !inOrder(md, blacks.map((f, i) => `<img src="${tag}${f}" alt="${badgeAlt(stores[i].platform, code)}"`)) || !md.includes('</a>&nbsp;&nbsp;\n')
+      : !md.includes(`<source media="(prefers-color-scheme: dark)" srcset="${tag}${badgeFile(a.store.platform, code, 'white')}">`) ||
       !md.includes(`<img src="${tag}${badgeFile(a.store.platform, code, 'black')}" alt="${badgeAlt(a.store.platform, code)}"`)) fragmentProblems.push(`${r}: badge`);
     if (![...md.matchAll(/(?:src|srcset)="([^"]+)"/g)].every(m => m[1].startsWith(tag) && fs.existsSync(path.join(ROOT, 'badges', m[1].slice(tag.length))))) fragmentProblems.push(`${r}: badge file`);
     if (!md.includes(`height="${badgeHeight(a.store.platform)}"`)) fragmentProblems.push(`${r}: badge height`);
-    if (!md.includes(`\n  ${factsLine(a.store, code)} · <a href="${a.url}">${new URL(a.url).host}</a>\n`)) fragmentProblems.push(`${r}: facts and site`);
+    if (!md.includes(`\n  ${appFacts(a, code)} · <a href="${a.url}">${new URL(a.url).host}</a>\n`)) fragmentProblems.push(`${r}: facts and site`);
     // A blank line ends GitHub's HTML block, and what follows renders as Markdown.
     if (/\n\s*\n/.test(md.trimEnd()) || !md.endsWith('</p>\n')) fragmentProblems.push(`${r}: one block`);
   }
@@ -1341,6 +1390,10 @@ for (const a of storeAppsReg) {
 check(`every store fragment matches the registry (${storeAppsReg.reduce((n, a) => n + a.store.locales.length, 0)} locales, ${PLACEMENTS.length} placements, ${TONES.length + 1} tones, the nav, the Offer and the README block)`,
   fragmentProblems.length === 0, fragmentProblems.join('; '));
 {
+  const wean = registry.apps.find(a => a.id === 'wean-nicotine');
+  check('Wean\'s button shows both stores at the price they share, from Android 7 (#127)',
+    appFacts(wean, 'en').replace(/\u00a0/g, ' ') === `${wean.store.price.us} once · iOS ${wean.store.minOS} or later · Android ${wean.play.minOS.replace(/(\.0)+$/, '')} or later` &&
+    JSON.parse(read('dist/store/wean-nicotine.da.offer.json')).length === 2 && /Android/.test(wean.platform));
   const edwell = registry.apps.find(a => a.id === 'edwell');
   check('Edwell\'s facts line is the one its holding page already shows, and its Offer is the $9.99 unlock (#114)',
     factsLine(edwell.store, 'en') === 'Free to try for 14 days, then $9.99 once · macOS 14 or later' &&
@@ -1515,6 +1568,30 @@ check('every install pin in the README is the current version',
   ${hero}
 </body></html>
 `);
+  // An app in two stores (#127): a page with the one-store button and Offer it
+  // had before, and one with an old list. A second run must change neither.
+  const oneStore = `<div class="ij-store" data-ij-store="wean-nicotine" data-ij-store-locale="da">
+    <a class="ij-store-badge" href="https://apps.apple.com/app/id6758867485?pt=128512007&amp;ct=site&amp;mt=8" data-umami-event="store-click" data-umami-event-store="app-store" data-umami-event-placement="footer" data-umami-event-locale="da">
+      <picture>
+        <source srcset="${cdn}/badges/app-store-white-da-dk.svg" media="(prefers-color-scheme: dark)">
+        <img src="${cdn}/badges/app-store-black-da-dk.svg" alt="Hent i App Store" width="120" height="40">
+      </picture>
+    </a>
+    <p class="ij-store-facts">29,00 kr engangskøb · iOS 15.1 eller nyere</p>
+  </div>`;
+  const oldOffers = { one: '{ "@type": "Offer", "price": "19.00", "priceCurrency": "DKK", "url": "https://apps.apple.com/app/id6758867485" }',
+    list: '[{ "@type": "Offer", "price": "19.00", "priceCurrency": "DKK", "url": "https://apps.apple.com/app/id6758867485" }, { "@type": "Offer", "price": "19.00", "priceCurrency": "DKK", "url": "https://play.google.com/store/apps/details?id=com.iamjarl.weannicotine" }]' };
+  for (const [name, old] of Object.entries(oldOffers)) fs.writeFileSync(path.join(docs, `two-${name}.html`), `<!doctype html><html lang="da"><head>
+  <script type="application/ld+json">
+  {
+    "@type": "SoftwareApplication",
+    "offers": ${old}
+  }
+  </script>
+</head><body>
+  ${oneStore}
+</body></html>
+`);
   // Footers in four languages (#141), each with an old English set of links:
   // the script must paste each page's own language, and keep it in --check.
   const staleLinks = id => read(`dist/footers/${id}.html`).replace(/design system v[\d.]+/, 'design system v1.30.0');
@@ -1557,6 +1634,11 @@ ${wrap ? `<section lang="${wrap}">` : ''}<ij-footer app="${id}">
     page.includes(read('dist/store/tonvault.en.black.html').split('\n').slice(1).join('\n').trimEnd().split('\n')[0]) &&
     page.includes(read('dist/store/tonvault.en.black.html').match(/<p class="ij-store-facts">[^<]*/)[0]) &&
     JSON.stringify(offerOnPage) === JSON.stringify(offerNow));
+  const twoPages = Object.keys(oldOffers).map(n => fs.readFileSync(path.join(docs, `two-${n}.html`), 'utf-8'));
+  check('the copy script gives an app in two stores both badges and both Offers, from one Offer or a list (#127)',
+    twoPages.every(h => h.includes(read('dist/store/wean-nicotine.da.footer.html').split('\n').slice(1).join('\n').trimEnd().split('\n').join('\n  ')) &&
+      JSON.stringify(JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).offers) === JSON.stringify(JSON.parse(read('dist/store/wean-nicotine.da.offer.json')))) &&
+    ['app-store-black-da-dk', 'google-play-da-dk'].every(b => fs.existsSync(path.join(copyDir, 'badges', `${b}.svg`))), twoPages[0]);
   check('the copy script copies what the pages load, the font and its licence, the badge and the LICENSE, and drops the old copy',
     ['dist/css/tokens.css', 'dist/identity/tonvault.css', 'dist/fonts/jetbrains-mono.css', 'dist/components/ij-footer.js', `fonts/${face}`,
       'fonts/LICENSE-jetbrains-mono.txt', 'badges/mac-app-store-black-en-us.svg', 'LICENSE'].every(f => fs.existsSync(path.join(copyDir, f))) &&

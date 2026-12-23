@@ -171,7 +171,7 @@
       "id": "wean-nicotine",
       "name": "Wean Nicotine",
       "url": "https://weannicotine.iamjarl.com",
-      "platform": "iPhone",
+      "platform": "iPhone, Android",
       "category": "fitness",
       "icon": { "family": "iphone" },
       "status": "shipped",
@@ -204,6 +204,16 @@
           "no",
           "sv"
         ]
+      },
+      "play": {
+        "id": "com.iamjarl.weannicotine",
+        "minOS": "7.0",
+        "price": {
+          "us": "$2.99",
+          "dk": "29,00 kr",
+          "no": "39,00 kr",
+          "se": "39,00 kr"
+        }
       }
     },
     {

@@ -1,7 +1,7 @@
 name: Store facts
 
-# Weekly: does the App Store still say what apps.json says? The store button
-# prints apps.json, so a price or OS floor changed in App Store Connect and not
+# Weekly: do the App Store and Google Play still say what apps.json says? The
+# store button prints apps.json, so a price or OS floor changed in a store and not
 # in the registry would be wrong on every site. Reports through ONE issue, which
 # it updates while the facts differ and closes when they agree. It never edits
 # apps.json: whether a change was intended is the owner's call (#58).
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Compare apps.json with the App Store
+      - name: Compare apps.json with the stores
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/check-store-facts.js --issue

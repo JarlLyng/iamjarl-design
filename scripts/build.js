@@ -1526,7 +1526,9 @@ function badgeWidths() {
   for (const f of fs.readdirSync(dir)) {
     const buf = fs.readFileSync(path.join(dir, f));
     if (f.endsWith('.svg')) {
-      const m = buf.toString('utf-8').match(/<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/);
+      // Apple's files state a size; Google Play's only a viewBox, "0 0 238.96 70.87".
+      const svg = buf.toString('utf-8');
+      const m = svg.match(/<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/) ?? svg.match(/<svg[^>]*\sviewBox="0 0 ([\d.]+) ([\d.]+)"/);
       if (m) out[f] = (Number(m[1]) / Number(m[2])) * 40;
     } else if (f.endsWith('.png')) {
       out[f] = (buf.readUInt32BE(16) / buf.readUInt32BE(20)) * 40;
@@ -1542,7 +1544,7 @@ const GITHUB_REPO = 'JarlLyng/iamjarl-design';
 // shape as the footer, and for the same reason: no runtime fetch of apps.json.
 function generateStoreCta(tokens) {
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps.json'), 'utf-8'));
-  const projected = { apps: storeApps(registry).map(a => ({ id: a.id, name: a.name, store: a.store })) };
+  const projected = { apps: storeApps(registry).map(a => ({ id: a.id, name: a.name, store: a.store, play: a.play })) };
   return [
     `// IAMJARL <ij-store-cta> v${tokens.meta.version}: generated, do not edit`,
     `// Sources: components/store.js, components/ij-store-cta.js, apps.json, badges/`,
@@ -1595,12 +1597,15 @@ async function generateStoreFragments(tokens) {
         `Generated from apps.json, v${tokens.meta.version}. Do not edit. -->`;
       for (const placement of store.PLACEMENTS) {
         for (const tone of [undefined, ...store.TONES]) {
+          // Two stores' badges are black in every tone (#127), so the three files
+          // are the same, first line too: dist/vendor.mjs reads the tone off the
+          // badge, and may take any of them.
           out.push([store.fragmentName(app.id, code, { placement, tone }),
-            `${head('store button', placement, tone)}\n${store.badgeHtml(app, code, { placement, tone, badges })}\n`]);
+            `${head('store button', placement, app.play ? undefined : tone)}\n${store.badgeHtml(app, code, { placement, tone, badges })}\n`]);
         }
       }
       out.push([`${app.id}.${code}.nav.html`, `${head('nav call to action')}\n${store.navLinkHtml(app, code)}\n`]);
-      out.push([`${app.id}.${code}.offer.json`, `${JSON.stringify(store.offer(app.store, code), null, 2)}\n`]);
+      out.push([`${app.id}.${code}.offer.json`, `${JSON.stringify(store.appOffers(app, code), null, 2)}\n`]);
       out.push([`${app.id}.${code}.readme.md`, `${head('README store block')}\n${store.readmeHtml(app, code, { badges: readmeBadges })}\n`]);
     }
     const banner = store.smartBannerHtml(app, registry);

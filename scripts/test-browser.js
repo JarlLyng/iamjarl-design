@@ -253,6 +253,13 @@ ${FULL_NAV.replace('<ij-nav>', '<ij-nav cta-after="#hero-cta">')}
   // the white, midpage variant must be right in the served HTML alone (#63).
   'store-tone': page({ nav: false, body: `<main id="main" style="background: #000">${
     fs.readFileSync(path.join(ROOT, 'dist/store/wodrounds.da.midpage.white.html'), 'utf-8')}</main>` }),
+  // An app in two stores (#127), with the kit's styles and no JavaScript.
+  'store-two': page({ nav: false, body: `<link rel="stylesheet" href="/dist/kit/kit.css"><main id="main" class="ij-container" style="padding-inline: 0">${
+    fs.readFileSync(path.join(ROOT, 'dist/store/wean-nicotine.en.html'), 'utf-8')}</main>` }),
+  'store-two-element': page({ nav: false, body: `<script type="module" src="/dist/components/ij-store-cta.js"></script>
+<ij-store-cta app="wean-nicotine" placement="midpage" tone="white"></ij-store-cta>` }),
+  'nav-two': page({ body: `<ij-nav><a slot="brand" href="./">Wean</a>
+${fs.readFileSync(path.join(ROOT, 'dist/store/wean-nicotine.en.nav.html'), 'utf-8')}</ij-nav><main id="main"></main>` }),
   'store-element': page({ nav: false, body: `<script type="module" src="/dist/components/ij-store-cta.js"></script>
 <ij-store-cta id="from-registry" app="tonvault" placement="midpage"></ij-store-cta>
 <ij-store-cta id="pinned" app="wodrounds" tone="white">${
@@ -759,6 +766,51 @@ try {
   check('tone="white" pins the badge for an always-dark site', /app-store-white-en-us\.svg$/.test(el.pinSrc) && !el.pinSource, el.pinSrc);
   check('an app with no store entry renders nothing and says why', el.unknown === '' &&
     p.console.some(m => m.type === 'error' && m.text.includes('no store entry for app "nope"')));
+
+  // Two stores (#127). Apple: its badge first, black beside another store's.
+  // Google: never the smaller. Both: a quarter of the height clear around.
+  const twoProbe = `(async () => {
+    const imgs = [...document.querySelectorAll('.ij-store-badge img')];
+    await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => i.addEventListener('load', r, { once: true }))));
+    const box = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    return { files: imgs.map(i => i.currentSrc.split('/').pop()), loaded: imgs.every(i => i.naturalWidth > 0), box: imgs.map(box),
+      facts: box(document.querySelector('.ij-store-facts')), stores: [...document.querySelectorAll('.ij-store-badge')].map(a => a.dataset.umamiEventStore),
+      placements: [...document.querySelectorAll('.ij-store-badge')].map(a => a.dataset.umamiEventPlacement),
+      overflow: document.documentElement.scrollWidth - innerWidth, scripts: document.scripts.length };
+  })()`;
+  for (const [w, scheme, sideBySide] of [[1024, 'light', true], [1024, 'dark', true], [375, 'light', true], [320, 'dark', false]]) {
+    await p.viewport(w, 800);
+    await p.media([{ name: 'prefers-color-scheme', value: scheme }]);
+    await p.goto(`${base}/fixture/store-two/index.html?${w}${scheme}`);
+    await p.settle(200);
+    const t = await p.eval(twoProbe), [apple, google] = t.box, clear = apple.h / 4 - 0.5;
+    const apart = sideBySide ? google.x - apple.r >= clear && Math.abs(google.y - apple.y) < 1 : google.y - apple.b >= clear && Math.abs(google.x - apple.x) < 1;
+    check(`two stores at ${w}, ${scheme}: the App Store first, both black and equally tall, ${sideBySide ? 'side by side' : 'one above the other'}, clear space kept`,
+      t.loaded && t.files.join() === 'app-store-black-en-us.svg,google-play-en-us.svg' && t.stores.join() === 'app-store,google-play' &&
+      Math.abs(apple.h - google.h) < 0.5 && apple.h >= 40 && apart && t.facts.y - Math.max(apple.b, google.b) >= clear && t.overflow <= 0 && t.scripts === 0,
+      JSON.stringify(t));
+  }
+  await p.viewport(1024, 800);
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await p.goto(`${base}/fixture/store-two-element/index.html`);
+  await p.eval(`customElements.whenDefined('ij-store-cta')`);
+  await p.settle(300);
+  const twoEl = await p.eval(twoProbe);
+  check('<ij-store-cta> shows both stores, sets the placement on both, and keeps them black whatever the tone (#127)',
+    twoEl.loaded && twoEl.files.join() === 'app-store-black-en-us.svg,google-play-en-us.svg' && twoEl.placements.join() === 'midpage,midpage', JSON.stringify(twoEl));
+
+  const navCta = `(() => { const a = document.querySelector('ij-nav a[slot="cta"]'); return [new URL(a.href).host, a.dataset.umamiEventStore].join(); })()`;
+  const navOn = async ua => {
+    await p.userAgent(ua);
+    await p.goto(`${base}/fixture/nav-two/index.html?${encodeURIComponent(ua.slice(0, 24))}`);
+    await p.eval(`customElements.whenDefined('ij-nav')`);
+    return p.eval(navCta);
+  };
+  const onAndroid = await navOn('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36');
+  const onIPhone = await navOn('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+  await p.userAgent('');
+  check('the nav\'s one link goes to Google Play on Android and to the App Store on an iPhone, and the click event agrees (#127)',
+    onAndroid === 'play.google.com,google-play' && onIPhone === 'apps.apple.com,app-store', `${onAndroid} · ${onIPhone}`);
 
   // The marketing kit (#65): two demo pages, the same markup under two
   // identities. Each must read in full at both ends of the scale, with nothing

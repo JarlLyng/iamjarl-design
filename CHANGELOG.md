@@ -5,13 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.45.0] — 2026-12-23
+
+Google Play as a second store, with Wean Nicotine as the first app to show both (#127).
+
+### Added
+- **`play` in `apps.json`,** beside `store`: the package name, the Android version and the price per country. Wean Nicotine has it, at the same prices as in the App Store, from Android 7.
+- **Google's official "Get it on Google Play" badge** in `badges/`, in the seven languages the App Store badge has.
+- **Both badges in the store fragments** of an app with two stores, `<ij-store-cta>` and the README block:
+  - the App Store's first, equally tall, and both black on a dark page too, as Apple's and Google's rules ask;
+  - each with its own link and its own `store` in the click event, `google-play` for the new one;
+  - one facts line, "$2.99 once · iOS 16.4 or later · Android 7 or later", or a price per store when they differ;
+  - an `Offer` per store in `offer.json`, which is then a list.
+- **`<ij-nav>` sends an Android visitor to Google Play.** The nav has one link, and it goes to the App Store. The generated link now carries Google Play's address too, and the nav uses it on an Android device.
+- **`.ij-store-badges` in the marketing kit:** the two badges side by side with their clear space, one above the other where they don't fit.
+
+### Changed
+- **The weekly check reads Google Play's prices too.** It can't read the Android version, which the page doesn't state.
+- **`dist/vendor.mjs`** knows a Google Play link, and updates a page's list of offers.
+- **"One badge per layout" is now one per store.**
+
+### Fixed
+- **What `upcoming` means:** the README and 1.44.0's notes said the app is in no store yet. It is for an app that isn't out in every store it launches in.
+
+### Who should move
+- **Wean Nicotine:** take v1.45.0. Its fragments show both stores, and the page needs both badge files.
+- **Everyone else: nobody.** No other app's fragments, links or badges change.
+
 ## [1.44.0] — 2026-12-23
 
 It's chopped, yo! joins the registry, so its site can use the shared footer before the app is out (#138).
 
 ### Added
 - **It's chopped, yo!** in `apps.json`, for iPhone, iPad and Android, among the music apps. `<ij-footer app="its-chopped-yo">` works, and its cross-links are in `dist/footers/its-chopped-yo.html`.
-- **A status, `upcoming`,** for an app whose site is up before the app is in a store. Its own footer is complete, no other site links to it, and `validate.js` refuses store facts on it. It becomes `shipped` when it is in a store, and the other music sites link to it from the release after.
+- **A status, `upcoming`,** for an app whose site is up before the app is out in every store it launches in. Its own footer is complete, no other site links to it, and `validate.js` refuses store facts on it. It becomes `shipped` when it is, and the other music sites link to it from the release after.
 
 ### Fixed
 - **The README on thin categories:** it said they are topped up with the newest apps. They get the apps the fewest footers link to, as they have since 1.9.0.
@@ -1798,6 +1825,7 @@ First stable release. New token groups for interaction states, disabled UI, stac
 - GitHub Actions workflow to regenerate platform files and tag versions on push.
 - Light + dark mode support across all platforms.
 
+[1.45.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.45.0
 [1.44.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.44.0
 [1.43.1]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.1
 [1.43.0]: https://github.com/jarllyng/iamjarl-design/releases/tag/v1.43.0

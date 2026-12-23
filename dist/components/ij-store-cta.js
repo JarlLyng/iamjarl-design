@@ -1,4 +1,4 @@
-// IAMJARL <ij-store-cta> v1.44.0: generated, do not edit
+// IAMJARL <ij-store-cta> v1.45.0: generated, do not edit
 // Sources: components/store.js, components/ij-store-cta.js, apps.json, badges/
 
 const REGISTRY = {
@@ -95,6 +95,16 @@ const REGISTRY = {
           "no",
           "sv"
         ]
+      },
+      "play": {
+        "id": "com.iamjarl.weannicotine",
+        "minOS": "7.0",
+        "price": {
+          "us": "$2.99",
+          "dk": "29,00 kr",
+          "no": "39,00 kr",
+          "se": "39,00 kr"
+        }
       }
     },
     {
@@ -281,6 +291,13 @@ const BADGE_WIDTHS = {
   "app-store-white-sv-se.svg": 119.66407000000001,
   "chrome-web-store-border.png": 132.26666666666665,
   "chrome-web-store.png": 132.26666666666665,
+  "google-play-da-dk.svg": 134.87230139692394,
+  "google-play-de-de.svg": 134.87230139692394,
+  "google-play-en-us.svg": 134.87230139692394,
+  "google-play-es-es.svg": 134.87230139692394,
+  "google-play-fr-fr.svg": 134.87230139692394,
+  "google-play-no-no.svg": 134.87230139692394,
+  "google-play-sv-se.svg": 134.87230139692394,
   "mac-app-store-black-en-us.svg": 156.10054,
   "mac-app-store-white-en-us.svg": 156.10054
 };
@@ -300,7 +317,8 @@ const BADGE_WIDTHS = {
 const CAMPAIGN = { pt: '128512007', ct: 'site' };
 const README_CT = 'github';
 const MEDIA_TYPE = { 'app-store': '8', 'mac-app-store': '12' };
-const OS_NAME = { 'app-store': 'iOS', 'mac-app-store': 'macOS' };
+const OS_NAME = { 'app-store': 'iOS', 'mac-app-store': 'macOS', 'google-play': 'Android' };
+const STORE_NAME = { 'app-store': 'App Store', 'mac-app-store': 'Mac App Store', 'google-play': 'Google Play' };
 // An App Store app that runs on iPad only names iPadOS, as the store does:
 // "os": "iPadOS" in its store entry (#126).
 const OS_OVERRIDES = { 'app-store': ['iOS', 'iPadOS'], 'mac-app-store': ['macOS'] };
@@ -311,20 +329,20 @@ const OS_OVERRIDES = { 'app-store': ['iOS', 'iPadOS'], 'mac-app-store': ['macOS'
 const LOCALES = {
   en: { front: 'us', badge: 'en-us', free: 'Free', once: 'once', orLater: 'or later', download: 'Download',
         trial: (days, price) => `Free to try for ${days} days, then ${price} once`,
-        alt: { 'app-store': 'Download on the App Store', 'mac-app-store': 'Download on the Mac App Store', 'chrome-web-store': 'Available in the Chrome Web Store' } },
+        alt: { 'app-store': 'Download on the App Store', 'mac-app-store': 'Download on the Mac App Store', 'chrome-web-store': 'Available in the Chrome Web Store', 'google-play': 'Get it on Google Play' } },
   da: { front: 'dk', badge: 'da-dk', free: 'Gratis', once: 'engangskøb', orLater: 'eller nyere', download: 'Hent',
         trial: (days, price) => `Gratis at prøve i ${days} dage, derefter ${price} som engangskøb`,
-        alt: { 'app-store': 'Hent i App Store' } },
+        alt: { 'app-store': 'Hent i App Store', 'google-play': 'Hent i Google Play' } },
   de: { front: 'de', badge: 'de-de', free: 'Kostenlos', once: 'einmalig', orLater: 'oder neuer', download: 'Laden',
-        alt: { 'app-store': 'Laden im App Store' } },
+        alt: { 'app-store': 'Laden im App Store', 'google-play': 'Jetzt bei Google Play' } },
   es: { front: 'es', badge: 'es-es', free: 'Gratis', once: 'pago único', orLater: 'o posterior', download: 'Descargar',
-        alt: { 'app-store': 'Descárgalo en el App Store' } },
+        alt: { 'app-store': 'Descárgalo en el App Store', 'google-play': 'Descargar en Google Play' } },
   fr: { front: 'fr', badge: 'fr-fr', free: 'Gratuit', once: 'achat unique', orLater: 'ou version ultérieure', download: 'Télécharger',
-        alt: { 'app-store': 'Télécharger dans l’App Store' } },
+        alt: { 'app-store': 'Télécharger dans l’App Store', 'google-play': 'Disponible sur Google Play' } },
   nb: { front: 'no', badge: 'no-no', free: 'Gratis', once: 'engangskjøp', orLater: 'eller nyere', download: 'Last ned',
-        alt: { 'app-store': 'Last ned på App Store' } },
+        alt: { 'app-store': 'Last ned på App Store', 'google-play': 'Last ned på Google Play' } },
   sv: { front: 'se', badge: 'sv-se', free: 'Gratis', once: 'engångsköp', orLater: 'eller senare', download: 'Hämta',
-        alt: { 'app-store': 'Hämta i App Store' } },
+        alt: { 'app-store': 'Hämta i App Store', 'google-play': 'Ladda ned på Google Play' } },
 };
 LOCALES.no = LOCALES.nb;   // Norwegian pages say either
 
@@ -350,11 +368,29 @@ function locale(code) {
   return l;
 }
 
+// The stores an app is sold in, Apple's first. An app on Google Play too (#127)
+// keeps its App Store facts in `store` and has the Play listing's beside them:
+//   "play": { "id": "com.iamjarl.weannicotine", "minOS": "7.0", "price": { "us": "$2.99" } }
+// Its page languages are the store entry's, so both badges speak the page's.
+function storesOf(app) {
+  if (!app.play) return [app.store];
+  return [app.store, { ...app.play, platform: 'google-play', locales: app.store.locales }];
+}
+
+const playListing = id => `https://play.google.com/store/apps/details?id=${id}`;
+
 // The store page, with the campaign. ct says where the link sits: 'site' on
 // the app's own site, 'github' in its README (#107). The Chrome Web Store has
 // no campaign of Apple's kind, so the site's link is the listing itself; the
-// README's carries utm_source, which the Web Store's dashboard reads.
+// README's carries utm_source, which the Web Store's dashboard reads. Google
+// Play has the same words twice: Play Console's reports name the utm_source
+// parameter in the link, and Google's own campaign links carry it in referrer,
+// as the portfolio's sites already do.
 function storeLink(store, ct = CAMPAIGN.ct) {
+  if (store.platform === 'google-play') {
+    const utm = `utm_source=${ct}&utm_medium=web`;
+    return `${playListing(store.id)}&${utm}&referrer=${encodeURIComponent(utm)}`;
+  }
   if (store.platform === 'chrome-web-store') {
     const listing = `https://chromewebstore.google.com/detail/${store.slug}/${store.id}`;
     return ct === CAMPAIGN.ct ? listing : `${listing}?utm_source=${ct}`;
@@ -382,29 +418,58 @@ function unlock(store, l, code) {
   return { days: t.days, then };
 }
 
-// "$2.99 once · iOS 16 or later". The price is the store's own wording for that
-// storefront, so it can be compared with Apple's lookup as a string.
-function factsLine(store, code) {
+// "$2.99 once". The price is the store's own wording for that storefront, so it
+// can be compared with Apple's lookup as a string.
+function priceWords(store, code) {
   const l = locale(code);
   const raw = store.price?.[l.front];
   if (raw === undefined) throw new Error(`No ${l.front} price for "${store.id}" (locale ${code})`);
   const u = unlock(store, l, code);
-  const price = u ? l.trial(u.days, u.then) : raw === 'Free' ? l.free : `${raw} ${l.once}`;
-  if (!OS_NAME[store.platform]) return price;
+  return u ? l.trial(u.days, u.then) : raw === 'Free' ? l.free : `${raw} ${l.once}`;
+}
+
+// "iOS 16 or later", or null for a store with no system to name.
+function osWords(store, code) {
+  if (!OS_NAME[store.platform]) return null;
   const version = String(store.minOS).replace(/(\.0)+$/, '');
-  return `${price} · ${store.os ?? OS_NAME[store.platform]} ${version} ${l.orLater}`;
+  return `${store.os ?? OS_NAME[store.platform]} ${version} ${locale(code).orLater}`;
+}
+
+// One store's facts: "$2.99 once · iOS 16 or later".
+function factsLine(store, code) {
+  return [priceWords(store, code), osWords(store, code)].filter(Boolean).join(' · ');
+}
+
+// The app's facts line. In two stores at one price it says the price once:
+//   $2.99 once · iOS 16.4 or later · Android 7 or later
+// At two prices, each store gets its own:
+//   App Store: $2.99 once, iOS 16.4 or later · Google Play: $3.49 once, Android 7 or later
+// Two systems make a line that breaks on a phone, so each keeps together with
+// no-break spaces: it breaks between them, not in the middle of "or later".
+function appFacts(app, code) {
+  const stores = storesOf(app);
+  if (stores.length === 1) return factsLine(app.store, code);
+  const os = s => osWords(s, code).replace(/ /g, '\u00a0');
+  const deal = s => `${offer(s, code).price} ${s.trial?.days ?? 0}`;
+  if (stores.every(s => deal(s) === deal(stores[0]))) {
+    return [priceWords(stores[0], code), ...stores.map(os)].join(' · ');
+  }
+  return stores.map(s => `${STORE_NAME[s.platform]}: ${priceWords(s, code)}, ${os(s)}`).join(' · ');
 }
 
 // Which badge file, for a platform, locale and tone. Apple localises the App
 // Store badge; the Mac App Store and Chrome Web Store badges ship in English.
+// Google publishes the Play badge in one colour, for light and dark alike.
 function badgeFile(platform, code, tone) {
+  if (platform === 'google-play') return `google-play-${locale(code).badge}.svg`;
   if (platform === 'chrome-web-store') return tone === 'white' ? 'chrome-web-store-border.png' : 'chrome-web-store.png';
   const loc = platform === 'app-store' ? locale(code).badge : 'en-us';
   const name = platform === 'app-store' ? 'app-store' : 'mac-app-store';
   return `${name}-${tone}-${loc}.svg`;
 }
 
-// Apple's minimum is 40 px. Google's badge carries its words small inside a lot
+// Apple's minimum is 40 px. Google Play's is 28, but beside another store's badge
+// it may not be the smaller, so it is 40 too. The Chrome Web Store's carries its words small inside a lot
 // of space, and 58 px is the smallest size Google itself publishes (206 x 58);
 // at 40 the words cannot be read.
 function badgeHeight(platform) {
@@ -422,14 +487,41 @@ function eventAttrs(store, placement, code) {
     `data-umami-event-placement="${esc(placement)}" data-umami-event-locale="${esc(code)}"`;
 }
 
+// The one badge a store has beside another store's.
+function blackImg(store, code, badges) {
+  const file = badgeFile(store.platform, code, 'black');
+  const height = badgeHeight(store.platform);
+  const width = Math.round(badges.width(file) * height / 40);
+  return `<img src="${esc(badges.base + file)}" alt="${esc(badgeAlt(store.platform, code))}" width="${width}" height="${height}">`;
+}
+
 // The badge and the facts line. With no tone, the badge follows the visitor's
 // setting: black on a light page, white on a dark one. A site whose mode does
 // not follow the system (Echolume is always dark) takes a fixed tone instead,
 // one <img> with no <source>, so the served HTML is right without JavaScript.
 // Height per badgeHeight().
+//
+// Two stores get two badges (#127), the App Store's first and both black in
+// every tone: Apple asks for the black badge, first in the line, wherever
+// another platform's badge is shown, and Google has only the one. They sit in a
+// <span>, because dist/vendor.mjs finds a fragment by its one <div>.
 //   badges = { base: 'https://…/badges/', width: file => width at 40 px tall }
 function badgeHtml(app, code, { placement = 'hero', tone, badges }) {
   const s = app.store;
+  if (app.play) {
+    return [
+      `<div class="ij-store" data-ij-store="${esc(app.id)}" data-ij-store-locale="${esc(code)}">`,
+      `  <span class="ij-store-badges">`,
+      ...storesOf(app).flatMap(x => [
+        `    <a class="ij-store-badge" href="${esc(storeLink(x))}" ${eventAttrs(x, placement, code)}>`,
+        `      ${blackImg(x, code, badges)}`,
+        `    </a>`,
+      ]),
+      `  </span>`,
+      `  <p class="ij-store-facts">${esc(appFacts(app, code))}</p>`,
+      `</div>`,
+    ].join('\n');
+  }
   const src = t => esc(badges.base + badgeFile(s.platform, code, t));
   const height = badgeHeight(s.platform);
   const width = Math.round(badges.width(badgeFile(s.platform, code, 'black')) * height / 40);
@@ -458,10 +550,21 @@ function badgeHtml(app, code, { placement = 'hero', tone, badges }) {
 // and scripts, so the block carries no click event; ct=github tells the
 // README's visitors apart instead. The badge URL is absolute, because the block
 // is pasted into other repos. A blank line would end GitHub's HTML block and
-// turn the rest into Markdown, so there is none.
+// turn the rest into Markdown, so there is none. Two stores' badges stand on one
+// line, with no-break spaces for the clear space both stores ask for, a quarter
+// of the badge: GitHub strips the CSS that would set it.
 //   badges = { base: 'https://…/badges/', width: file => width at 40 px tall }
 function readmeHtml(app, code, { badges }) {
   const s = app.store;
+  if (app.play) {
+    return [
+      `<p>`,
+      storesOf(app).map(x => `  <a href="${esc(storeLink(x, README_CT))}">${blackImg(x, code, badges)}</a>`).join('&nbsp;&nbsp;\n'),
+      `  <br>`,
+      `  ${esc(appFacts(app, code))} · <a href="${esc(app.url)}">${esc(new URL(app.url).host)}</a>`,
+      `</p>`,
+    ].join('\n');
+  }
   const src = t => esc(badges.base + badgeFile(s.platform, code, t));
   const height = badgeHeight(s.platform);
   const width = Math.round(badges.width(badgeFile(s.platform, code, 'black')) * height / 40);
@@ -492,15 +595,38 @@ function offer(store, code) {
     price = l.front === 'us' ? digits.replace(/,/g, '') : digits.replace(/\./g, '').replace(',', '.');
     if (!/^\d+(\.\d{2})?$/.test(price)) throw new Error(`Cannot read the price "${raw}" for "${store.id}"`);
   }
-  const url = store.platform === 'chrome-web-store' ? storeLink(store) : `https://apps.apple.com/app/id${store.id}`;
+  const url = store.platform === 'chrome-web-store' ? storeLink(store)
+    : store.platform === 'google-play' ? playListing(store.id)
+    : `https://apps.apple.com/app/id${store.id}`;
   return { '@type': 'Offer', price, priceCurrency: CURRENCY[l.front], url };
 }
 
+// The price on a Google Play listing, from the JSON-LD its page carries for
+// search engines, or null when the page has none. check-store-facts reads it.
+function playPrice(html) {
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    let data;
+    try { data = JSON.parse(json); } catch { continue; }
+    const o = [data.offers].flat()[0];
+    if (data['@type'] === 'SoftwareApplication' && o?.price !== undefined && o.priceCurrency) return { price: String(o.price), priceCurrency: o.priceCurrency };
+  }
+  return null;
+}
+
+// The page's "offers": one Offer, or a list with one per store.
+function appOffers(app, code) {
+  const offers = storesOf(app).map(s => offer(s, code));
+  return offers.length === 1 ? offers[0] : offers;
+}
+
 // The nav's call to action is a text link, not a badge: Apple allows one badge
-// per layout, never as the dominant element. Same link, same event.
+// per layout, never as the dominant element. Same link, same event. One link
+// can only go to one store, so an app on Google Play too brings that link along
+// in data-ij-android, and <ij-nav> uses it on an Android device (#127).
 function navLinkHtml(app, code) {
-  const s = app.store;
-  return `<a slot="cta" href="${esc(storeLink(s))}" ${eventAttrs(s, 'nav', code)}>${esc(locale(code).download)}</a>`;
+  const [s, play] = storesOf(app);
+  const android = play ? ` data-ij-android="${esc(storeLink(play))}"` : '';
+  return `<a slot="cta" href="${esc(storeLink(s))}" ${eventAttrs(s, 'nav', code)}${android}>${esc(locale(code).download)}</a>`;
 }
 
 // Safari's Smart App Banner, for an iPhone app or a Mac app with an iPhone
@@ -526,7 +652,8 @@ function smartBannerHtml(app, registry) {
 //   locale     sets data-umami-event-locale.
 //   tone       black or white, for a site whose mode does not follow the
 //              system. Echolume is always dark. Without it the badge follows
-//              the visitor's setting.
+//              the visitor's setting. It does nothing for an app in two stores,
+//              whose badges are black everywhere (#127).
 //
 // Left empty, it renders the fragment itself from the registry, for a site with
 // no build step. That copy exists only after JavaScript runs, so crawlers miss
@@ -565,15 +692,19 @@ class IjStoreCta extends HTMLElement {
   }
 
   apply() {
-    const link = this.querySelector('.ij-store-badge');
-    if (!link) return;
+    const links = [...this.querySelectorAll('.ij-store-badge')];
+    if (!links.length) return;
     const placement = this.getAttribute('placement');
-    if (placement) link.setAttribute('data-umami-event-placement', placement);
     const loc = this.getAttribute('locale');
-    if (loc) link.setAttribute('data-umami-event-locale', loc);
+    for (const a of links) {
+      if (placement) a.setAttribute('data-umami-event-placement', placement);
+      if (loc) a.setAttribute('data-umami-event-locale', loc);
+    }
 
     const tone = this.getAttribute('tone');
     if (tone !== 'black' && tone !== 'white') return;
+    if (links.length > 1) return;
+    const [link] = links;
     const img = link.querySelector('img');
     const box = this.querySelector('.ij-store');
     const app = REGISTRY.apps.find(a => a.id === box?.dataset.ijStore);

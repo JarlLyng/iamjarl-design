@@ -71,7 +71,7 @@ Or in your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.44.0")
+    .package(url: "https://github.com/jarllyng/iamjarl-design.git", from: "1.45.0")
 ]
 ```
 
@@ -123,7 +123,7 @@ it pins (#128). There is nothing to sign in to: a fresh checkout and an app's CI
 GitHub as anyone can.
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.44.0/dist/kotlin/DesignTokens.kt \
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.45.0/dist/kotlin/DesignTokens.kt \
   -o app/src/main/java/com/iamjarl/design/DesignTokens.kt
 ```
 
@@ -172,7 +172,7 @@ does in SwiftUI.
 ### React web (npm)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.44.0
+npm install github:jarllyng/iamjarl-design#v1.45.0
 ```
 
 Pin the tag, as above. To upgrade, change the tag and install again: `npm update` doesn't move a
@@ -212,7 +212,7 @@ const theme = colors.light;
 ### Expo / React Native
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.44.0
+npm install github:jarllyng/iamjarl-design#v1.45.0
 ```
 
 ```typescript
@@ -232,7 +232,7 @@ const theme = useTheme();
 ### Chrome extension (Manifest V3)
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.44.0
+npm install github:jarllyng/iamjarl-design#v1.45.0
 ```
 
 **Popup, options page, side panel:** link the standard CSS file:
@@ -311,7 +311,7 @@ every site instead of nine hand-kept lists. Works in any page, with no build ste
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-footer.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-footer.js"></script>
 
 <ij-footer app="tonvault" tagline="An IAMJARL app. Pay once, own it.">
   <a slot="links" href="/privacy">Privacy</a>
@@ -368,7 +368,7 @@ live site.
 | Needs `integrity`? | worth keeping: the same hashes | no: nothing crosses an origin | yes, worth it |
 
 ```bash
-npm install github:jarllyng/iamjarl-design#v1.44.0
+npm install github:jarllyng/iamjarl-design#v1.45.0
 ```
 
 ```js
@@ -404,12 +404,12 @@ It needs Node 18 or later and the system's `tar`, and nothing else. It downloads
 
 ```bash
 # Once: keep the script in the site's repo, checked against the tag's own hash.
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.44.0/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
-curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.44.0/dist/sri.json | grep '"dist/vendor.mjs"'
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.45.0/dist/vendor.mjs -o scripts/iamjarl-vendor.mjs
+curl -sfL https://raw.githubusercontent.com/JarlLyng/iamjarl-design/v1.45.0/dist/sri.json | grep '"dist/vendor.mjs"'
 echo "sha384-$(openssl dgst -sha384 -binary scripts/iamjarl-vendor.mjs | openssl base64 -A)"
 
 # Each release: your pages under docs/, the copy at /assets/iamjarl-design@vX.Y.Z/.
-node scripts/iamjarl-vendor.mjs v1.44.0 --root docs
+node scripts/iamjarl-vendor.mjs v1.45.0 --root docs
 ```
 
 - **Check mode:** `--check` writes nothing and exits 1 if anything would change, which suits a site's CI.
@@ -421,10 +421,10 @@ node scripts/iamjarl-vendor.mjs v1.44.0 --root docs
 ```bash
 # 1. The release, from GitHub's own archive of the tag, into a scratch folder.
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.44.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.45.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 
 # 2. The files your page loads, in the same layout, so the font sheet still finds its font.
-DEST=assets/iamjarl-design@v1.44.0
+DEST=assets/iamjarl-design@v1.45.0
 mkdir -p "$DEST"
 #    The licences travel with them: OFL-1.1 asks for the face's beside its font, and MIT for the rest.
 #    The store fragments' badges come from here too: take the ones your fragments name.
@@ -446,7 +446,7 @@ git add "$DEST"
   git check-ignore -v $(find "$DEST" -type f)
 ```
 
-Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.44.0/dist/…`.
+Then link the copies with the same `integrity` as the CDN snippets, from `/assets/iamjarl-design@v1.45.0/dist/…`.
 Keep the version in the folder's name, so a bump is a new folder and a changed link, never a file
 edited in place. Take only what your page loads, and the badges your store fragments name.
 
@@ -470,23 +470,23 @@ build time and regenerate every release &mdash; copy them from here, never from 
 <!-- SRI:BEGIN -->
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/css/tokens.css"
-  integrity="sha384-qm8QFf9vIaMVerJPHEh9ybT43Poy7hH68nn3GErdbrstiVq7NcFABRuklsTd4fN9"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/css/tokens.css"
+  integrity="sha384-hVhnwAImqF93vl0q5TOYG9HgKMPRBh/SiTqnmgdP1H5UrIZ2mrrEh8XC7Whl4UkC"
   crossorigin="anonymous">
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-footer.js"
-  integrity="sha384-k/avEIJRahjGbZ14k69PO3EoBCwzyiF5wnBEBhCGPXtF9ou+jsscbl7jUJvv1aso"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-footer.js"
+  integrity="sha384-IpLmcO+YixK7hr8jC0z8y4B9/OjF6S3eJlKoxlqrElIpSrkYg4HBKFogAn8KIobY"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-nav.js"
-  integrity="sha384-3e5R2AIvA71CXHoFgC0lBoitUOvR+y6HmFEPWrvVMok4FgcikrRYoGeWYDJJc6rR"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-nav.js"
+  integrity="sha384-1hkFqAzikFWOWhHymhF9HS9kuQnKY54Iu2GAp6pi0pxPhXtzHH35juffjFzd08sg"
   crossorigin="anonymous"></script>
 
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-store-cta.js"
-  integrity="sha384-pXpsMx614Z1Gy6vRkTNLAS37Pd3Z5oPG6lK46EW0YLUZI25mX605pC1CusLqKJv7"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-store-cta.js"
+  integrity="sha384-si3hvKoskzQ8mYi5jKxys94nVaqf5wMYnEoR/dNK9HtoZjt7U0BlVKUzASoQSJbC"
   crossorigin="anonymous"></script>
 ```
 <!-- SRI:END -->
@@ -518,7 +518,7 @@ The component builds the cross-links at runtime, so crawlers that do not execute
 pre-rendered fragment for your app and the component will slot it instead of regenerating:
 
 ```bash
-curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/footers/botlens.html
+curl -sO https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/footers/botlens.html
 ```
 
 ```html
@@ -579,7 +579,7 @@ PR. Every consuming site picks it up on its next version bump. Its `status` says
 | `status` | Its own site's `<ij-footer>` | Other sites' footers |
 |---|---|---|
 | `shipped` | Works | Link to it |
-| `upcoming` | Works, with its fragment in `dist/footers/` | Don't link to it. Change it to `shipped`, and add its `store`, when the app is in a store |
+| `upcoming` | Works, with its fragment in `dist/footers/` | Don't link to it. Change it to `shipped`, and add its store facts, when the app is out in every store it launches in |
 | `side-project` | Works, without a fragment | Don't link to it |
 
 ---
@@ -592,7 +592,7 @@ it supplies the landmark, the sticky translucent bar, the phone layout and the k
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-nav.js"></script>
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-nav.js"></script>
 
 <ij-nav>
   <a slot="brand" href="/">Echolume</a>
@@ -614,7 +614,7 @@ its parent. For the pinned-with-`integrity` version, use the SRI block above.
 | `brand` | **Required.** Your wordmark, linking home. A dot in your site's accent sits beside it, unless the link carries its own mark (an `<svg>` or `<img>`) |
 | `links` | Up to three. The one for this page gets `aria-current="page"`, unless you set it yourself |
 | `secondary` | Optional, one. A quiet button, such as GitHub or a changelog |
-| `cta` | One. Your store link, filled with your site's accent, with its on-accent text |
+| `cta` | One. Your store link, filled with your site's accent, with its on-accent text. For an app on Google Play too, the generated link carries that address in `data-ij-android`, and an Android visitor goes there |
 
 | Attribute | |
 | --- | --- |
@@ -685,13 +685,38 @@ right file needs no script:
 | `dist/store/<app>.<locale>.html` | the hero; the badge follows the visitor's light or dark setting |
 | `dist/store/<app>.<locale>.<placement>.html` | `midpage` or `footer`: a later repeat, so the click event says where it was |
 | `dist/store/<app>.<locale>[.<placement>].<tone>.html` | `black` or `white` fixed, for a site that is always light or always dark. One `<img>`, no `<source>` |
-| `dist/store/<app>.<locale>.nav.html` | `<ij-nav>`'s call to action: a text link, since there is one badge per layout. Its `slot="cta"` does nothing outside `<ij-nav>`, so a site's own nav can keep it |
+| `dist/store/<app>.<locale>.nav.html` | `<ij-nav>`'s call to action: a text link, since the badge belongs in the page. Its `slot="cta"` does nothing outside `<ij-nav>`, so a site's own nav can keep it |
 | `dist/store/<app>.<locale>.offer.json` | the JSON-LD `Offer`, below |
 | `dist/store/<app>.head.html` | Safari's Smart App Banner, for an iPhone app or a Mac app with an iPhone sibling |
 | `dist/store/<app>.<locale>.readme.md` | the app's README on GitHub, [below](#in-a-readme) |
 
 So Echolume, always dark, uses `echolume.en.white.html` in the hero and `echolume.en.footer.white.html`
 at the end of the page.
+
+**An app on Google Play too** (#127) has a `play` entry beside its `store`, in the same page languages:
+`"play": { "id": "com.iamjarl.weannicotine", "minOS": "7.0", "price": { "us": "$2.99" } }`. Its files
+have the same names, and show both stores:
+
+```html
+<div class="ij-store" data-ij-store="wean-nicotine" data-ij-store-locale="en">
+  <span class="ij-store-badges">
+    <a class="ij-store-badge" href="https://apps.apple.com/app/…" data-umami-event-store="app-store" …>…</a>
+    <a class="ij-store-badge" href="https://play.google.com/store/apps/details?id=…" data-umami-event-store="google-play" …>…</a>
+  </span>
+  <p class="ij-store-facts">$2.99 once · iOS 16.4 or later · Android 7 or later</p>
+</div>
+```
+
+- **The App Store badge stands first, and both are black in every tone.** That is Apple's rule wherever
+  another platform's badge is shown, and Google Play's badge has one colour. The `.black` and `.white`
+  files are therefore the same as the plain one.
+- **Each badge has its own link and its own `store` in the click event.** Google Play's link says
+  `utm_source=site`, or `github` in a README, as `ct` does for the App Store.
+- **At two prices, each store gets its own:** "App Store: $2.99 once, iOS 16.4 or later · Google Play: …".
+- **`offer.json` is a list** with an `Offer` per store, which `offers` in the JSON-LD takes as it is.
+- **The nav's link goes to the App Store,** and on an Android device `<ij-nav>` takes it to Google Play.
+  A nav of your own needs the same: the address is in the link's `data-ij-android`.
+- **Copy both badges,** for example `app-store-black-en-us.svg` and `google-play-en-us.svg`.
 
 **An iPad-only app names iPadOS,** as the store does: `"os": "iPadOS"` in its store entry (#126).
 Whiskerling's facts line reads "Free · iPadOS 17 or later".
@@ -734,6 +759,7 @@ way [the example](docs/readme-example.md) shows:
   one. It loads from this repo at the release's tag,
   `https://raw.githubusercontent.com/JarlLyng/iamjarl-design/vX.Y.Z/badges/<file>`, because a README
   has no origin of its own to serve a copy from, and a tag never changes under a pasted block.
+- **An app in two stores gets both badges,** black on both themes, as on its site.
 - **There is no click event.** GitHub strips `class`, `data-*` and scripts, so the campaign does that
   job.
 - **Paste the file whole.** A blank line inside would end GitHub's HTML block and turn the rest into
@@ -823,6 +849,7 @@ ij-store-cta { display: block; }          /* a custom element is inline by defau
   color: var(--ij-color-text-secondary);
 }
 .ij-store-badge img { height: 52px; width: auto; }   /* a hero size; never below 40 (Chrome: 58) */
+.ij-store-badges { display: flex; flex-wrap: wrap; gap: var(--ij-spacing-lg); }   /* two stores; at least a quarter of the badge's height */
 
 .cta-row { display: flex; align-items: flex-start; gap: var(--ij-spacing-md); }  /* badge beside a plain button */
 ```
@@ -837,7 +864,7 @@ reuse. Left empty, the element renders the fragment itself from the registry, wh
 without a build step, but crawlers will not see that copy:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/components/ij-store-cta.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/components/ij-store-cta.js"></script>
 <ij-store-cta app="wodrounds" placement="midpage" tone="white">…fragment…</ij-store-cta>
 ```
 
@@ -851,8 +878,9 @@ release's notes list the hashes for all its files.
 | `locale` | The page's language; the element otherwise reads `<html lang>` |
 | `tone` | `black` or `white`. Leave it out and the badge follows the visitor's setting; set it on a site that is always dark |
 
-The facts come from `apps.json`, and a weekly workflow checks them against the App Store, opening
-one issue here if they differ.
+The facts come from `apps.json`, and a weekly workflow checks them against the App Store and Google
+Play, opening one issue here if they differ. Google Play's page doesn't state the Android version, so
+that one is not checked.
 
 ---
 
@@ -876,7 +904,7 @@ JavaScript. See the nine live demos: [Walkful](https://jarllyng.github.io/iamjar
 <link rel="stylesheet" href="…/dist/identity/<app>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet" href="…/dist/fonts/<face>.css" integrity="…" crossorigin="anonymous">
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/kit/kit.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/kit/kit.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 
 <body class="ij-page">
@@ -1088,7 +1116,7 @@ signals. The photo and the drawing are your site's.
   </div>
 </section>
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/kit/stage.js"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/kit/stage.js"
   integrity="<from sri.json>" crossorigin="anonymous"></script>
 ```
 
@@ -1118,7 +1146,7 @@ dependencies), loaded after the page; nothing waits for it:
 
 ```html
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/kit/kit.js"
+  src="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/kit/kit.js"
   integrity="<from sri.json>" crossorigin="anonymous"></script>
 ```
 
@@ -1182,7 +1210,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 ```html
 <!-- tokens.css first, from the SRI block above, then the identity sheet -->
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/identity/<app>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/identity/<app>.css"
   integrity="<from sri.json, see below>"
   crossorigin="anonymous">
 ```
@@ -1191,7 +1219,7 @@ nothing on a site that did not ask for a new identity. If your app has no file i
 yours:
 
 ```bash
-curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/sri.json | grep 'identity/<app>.css'
+curl -s https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/sri.json | grep 'identity/<app>.css'
 ```
 
 Each sheet carries the version in its header, so its hash changes every release. Move the tag and
@@ -1226,7 +1254,7 @@ Giving it `"scheme": "dark"` makes the class unnecessary.
 
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.44.0/dist/fonts/<face>.css"
+  href="https://cdn.jsdelivr.net/gh/jarllyng/iamjarl-design@v1.45.0/dist/fonts/<face>.css"
   integrity="<from sri.json>" crossorigin="anonymous">
 ```
 
@@ -1249,7 +1277,7 @@ Each app's icon, as an Icon Composer document for Xcode 27 (#124).
 
 ```bash
 SRC=$(mktemp -d)
-curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.44.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
+curl -sfL https://github.com/JarlLyng/iamjarl-design/archive/refs/tags/v1.45.0.tar.gz | tar -xz --strip-components=1 -C "$SRC"
 rm -rf "<App>/AppIcon.icon" && cp -R "$SRC/dist/icons/<app>.icon" "<App>/AppIcon.icon"
 ```
 

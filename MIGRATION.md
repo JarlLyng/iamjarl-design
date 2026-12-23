@@ -114,6 +114,7 @@ This table gets a row for every release, including the ones where the answer is 
 | **1.43.0** | A scene for the first screen in the marketing kit: `.ij-stage` with `dist/kit/stage.js`; also `.ij-button`, `.ij-clip` and `.ij-stills`; Echolume's identity is dark only | No, except Echolume: take the new identity sheet with its new site, not before |
 | **1.43.1** | Wean Nicotine's store facts say iOS 16.4, as the App Store does | No, except Wean Nicotine: paste its store fragments from v1.43.1 |
 | **1.44.0** | It's chopped, yo! in the registry, with a new status, `upcoming`, for an app whose site is up before the app is | No, except It's chopped: it can now use `<ij-footer>` |
+| **1.45.0** | Google Play as a second store: both badges side by side, one facts line, an `Offer` per store, and `<ij-nav>` sends an Android visitor to Google Play. Wean Nicotine is the first | No, except Wean Nicotine: take its fragments, both badges and `<ij-nav>` from v1.45.0 |
 
 ### Who needs to migrate
 - ✅ **Everyone** — bump the version. Nothing you use today changes value or name.
