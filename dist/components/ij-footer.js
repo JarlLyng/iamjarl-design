@@ -1,4 +1,4 @@
-// IAMJARL <ij-footer> v1.45.0: generated, do not edit
+// IAMJARL <ij-footer> v1.46.0: generated, do not edit
 // Sources: components/select-links.js, components/labels.js, components/ij-footer.js, apps.json
 
 const REGISTRY = {

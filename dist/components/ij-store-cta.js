@@ -1,4 +1,4 @@
-// IAMJARL <ij-store-cta> v1.45.0: generated, do not edit
+// IAMJARL <ij-store-cta> v1.46.0: generated, do not edit
 // Sources: components/store.js, components/ij-store-cta.js, apps.json, badges/
 
 const REGISTRY = {
@@ -74,6 +74,19 @@ const REGISTRY = {
           "nb",
           "sv"
         ]
+      },
+      "play": {
+        "id": "com.iamjarl.wodrounds",
+        "minOS": "10",
+        "price": {
+          "us": "$2.99",
+          "dk": "29,00 kr",
+          "de": "2,99 €",
+          "es": "2,99 €",
+          "fr": "2,99 €",
+          "no": "39,00 kr",
+          "se": "39,00 kr"
+        }
       }
     },
     {
