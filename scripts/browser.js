@@ -36,33 +36,62 @@ const KEYS = {
   ' ': { code: 'Space', keyCode: 32, text: ' ' },
 };
 
-export async function launch(chromePath) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ij-cdp-'));
-  const args = [
-    '--headless=new',
-    '--remote-debugging-port=0',
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-gpu',
-    '--hide-scrollbars',
-    // Ubuntu 24.04 restricts the user namespaces Chrome's sandbox needs. The
-    // pages under test are this repo's own fixtures, served from localhost.
-    ...(process.env.CI ? ['--no-sandbox'] : []),
-    'about:blank',
-  ];
-  const proc = spawn(chromePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+// Start Chrome and wait for its debugging address. On GitHub's runners it now
+// and then starts and never answers, which failed three release PRs before a
+// single test had run. So a start that hangs or dies is killed and tried again,
+// with a fresh profile, and said out loud. Only the start is retried: once a
+// page is open, a failure is a failure.
+export async function startChrome(chromePath, { tries = 3, timeout = 15000, log = console.warn } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ij-cdp-'));
+    const args = [
+      '--headless=new',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profile}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      // Ubuntu 24.04 restricts the user namespaces Chrome's sandbox needs. The
+      // pages under test are this repo's own fixtures, served from localhost.
+      ...(process.env.CI ? ['--no-sandbox'] : []),
+      'about:blank',
+    ];
+    const proc = spawn(chromePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+    // A run that stops early, on a crash or the test run's own time limit, takes
+    // its browser with it.
+    const reap = () => proc.kill('SIGKILL');
+    process.once('exit', reap);
+    const gone = new Promise(r => proc.once('exit', r));
+    gone.then(() => process.off('exit', reap));
 
-  const wsUrl = await new Promise((resolve, reject) => {
-    let buf = '';
-    const timer = setTimeout(() => reject(new Error('Chrome did not start within 15s')), 15000);
-    proc.stderr.on('data', d => {
-      buf += d;
-      const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
-      if (m) { clearTimeout(timer); resolve(m[1]); }
-    });
-    proc.on('exit', code => { clearTimeout(timer); reject(new Error(`Chrome exited (${code}): ${buf.slice(-500)}`)); });
-  });
+    let buf = '', timer;
+    try {
+      const wsUrl = await new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(`Chrome did not start within ${timeout / 1000}s: ${buf.slice(-500)}`)), timeout);
+        proc.stderr.on('data', d => {
+          buf += d;
+          const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
+          if (m) resolve(m[1]);
+        });
+        proc.once('error', reject);
+        proc.once('exit', code => reject(new Error(`Chrome exited (${code}): ${buf.slice(-500)}`)));
+      });
+      return { proc, wsUrl, profile };
+    } catch (e) {
+      reap();
+      if (proc.pid) await gone;
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      if (attempt >= tries) throw new Error(`${e.message} (tried ${attempt} times)`);
+      log(`Chrome, attempt ${attempt} of ${tries}: ${e.message.trim()}. Trying again.`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
+export async function launch(chromePath) {
+  const { proc, wsUrl, profile } = await startChrome(chromePath);
 
   const ws = new WebSocket(wsUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
