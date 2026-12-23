@@ -36,6 +36,10 @@ const KEYS = {
   ' ': { code: 'Space', keyCode: 32, text: ' ' },
 };
 
+// Chrome can still be writing to its profile when it is told to go, and on a busy
+// machine the removal then finds a folder that is no longer empty. Try again.
+const removeProfile = dir => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+
 // Start Chrome and wait for its debugging address. On GitHub's runners it now
 // and then starts and never answers, which failed three release PRs before a
 // single test had run. So a start that hangs or dies is killed and tried again,
@@ -81,7 +85,7 @@ export async function startChrome(chromePath, { tries = 3, timeout = 15000, log 
     } catch (e) {
       reap();
       if (proc.pid) await gone;
-      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      removeProfile(profile);
       if (attempt >= tries) throw new Error(`${e.message} (tried ${attempt} times)`);
       log(`Chrome, attempt ${attempt} of ${tries}: ${e.message.trim()}. Trying again.`);
     } finally {
@@ -178,6 +182,10 @@ export async function launch(chromePath) {
         });
         return Buffer.from(data, 'base64');
       },
+      // What the page reads as navigator.userAgent; '' is Chrome's own again.
+      async userAgent(userAgent) {
+        await call('Emulation.setUserAgentOverride', { userAgent });
+      },
       async media(features) {
         await call('Emulation.setEmulatedMedia', { features });
       },
@@ -199,7 +207,7 @@ export async function launch(chromePath) {
       proc.kill('SIGKILL');
       await exited;
     }
-    fs.rmSync(profile, { recursive: true, force: true });
+    removeProfile(profile);
   }
 
   return { newPage, close };

@@ -1,4 +1,4 @@
-# IAMJARL Design System (v1.44.0)
+# IAMJARL Design System (v1.45.0)
 
 This document defines a shared visual DNA across all IAMJARL apps and web projects.
 Use together with `tokens.json` (single source of truth).
@@ -221,11 +221,12 @@ The top of the page is for intent. Implemented by `<ij-nav>` — see the README 
 ### Store buttons (web only)
 The link to the store is the most important link on a site that sells an app. Before `<ij-store-cta>` every site wrote its own, and they drifted: campaign parameters missing on four sites, the click event on two, a price wrong on one and an OS requirement on another. Now every fact comes from `apps.json`, and these rules travel with it.
 
-- **One badge per layout, never the dominant element.** Apple's badge is at least 40 px tall; the Chrome Web Store badge 58 px, the smallest Google publishes, because its words are small inside it. The badge sits under the hero's message, not in place of it. The nav's call to action is a text link to the same place, because a second badge would break the first rule.
+- **One badge per store in a layout, never the dominant element.** Apple's badge is at least 40 px tall; the Chrome Web Store badge 58 px, the smallest Google publishes, because its words are small inside it. The badge sits under the hero's message, not in place of it. The nav's call to action is a text link to the same place, because a second badge would break the first rule.
+- **An app in two stores shows both badges, side by side** (#127): the App Store's first, both 40 px or taller and equally tall, both black even on a dark page, with a quarter of their height clear around each. Apple and Google each ask for part of that, and the fragment does all of it. At one price the facts line says it once and names both systems: *"$2.99 once · iOS 16.4 or later · Android 7 or later"*. The nav's link goes to the App Store, and `<ij-nav>` sends an Android visitor to Google Play.
 - **The right badge**: the Mac App Store badge for a Mac app, the App Store badge for iPhone, Apple's localised badge on a translated page, black on light and white on dark. The files ship in `badges/` exactly as Apple and Google publish them, and are never edited.
 - **The campaign is the portfolio's**: `pt=128512007`, `ct=site`, and `mt=8` for iPhone or `mt=12` for Mac. `ct` is per site, not per page, because Apple only shows a campaign after five first-time downloads.
 - **Every store link reports `store-click`**, with `store`, `placement` (`hero`, `nav`, `midpage`, `footer`) and `locale`.
-- **The facts line is the store's own**: the price as that storefront states it, "once" for a one-time purchase, and the minimum OS: *"$2.99 once · iOS 17 or later"*. English pages quote the US store; a translated page quotes its own country's. A weekly check compares the registry with Apple and opens an issue when they differ.
+- **The facts line is the store's own**: the price as that storefront states it, "once" for a one-time purchase, and the minimum OS: *"$2.99 once · iOS 17 or later"*. English pages quote the US store; a translated page quotes its own country's. A weekly check compares the registry with the App Store and Google Play and opens an issue when they differ.
 - **It works without JavaScript, all of it.** The generated fragment is plain HTML in the served page, where crawlers and AI assistants read it. There is a file per placement and per fixed tone, so a site that pastes by hand serves the right event and, on an always-dark site, the right badge with no script (#63).
 - **The structured data quotes the same price.** A page's JSON-LD takes its `Offer` from the generated `offer.json`, not from a hand-typed number.
 - **A README gets the same button** (#107). `<app>.<locale>.readme.md` has the badge in both tones, the facts line and the site, with `ct=github` (`utm_source=github` on the Chrome Web Store) so the stores count README visitors apart from the site's. GitHub strips the click event, and the badge loads from this repo at the release's tag, since a README has no origin of its own.

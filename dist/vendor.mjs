@@ -1,4 +1,4 @@
-// IAMJARL design system v1.44.0: generated from tools/vendor.mjs, do not edit
+// IAMJARL design system v1.45.0: generated from tools/vendor.mjs, do not edit
 // Takes one release of the IAMJARL design system into a static site, served
 // from the site's own origin: the owner's rule since 1.32.2 (#100). It does in
 // one command what the README's recipe does by hand, and what TonVault, Wean
@@ -90,8 +90,10 @@ const sri = JSON.parse(read('dist/sri.json'));
 if (`v${sri.version}` !== tag) fail(`the release's sri.json is for v${sri.version}, not ${tag}`);
 const registry = JSON.parse(read('apps.json'));
 const storeApps = registry.apps.filter(a => a.store?.id);
-// The app a store link points at: its store id is in the URL, App Store or Chrome Web Store.
-const appOfLink = url => storeApps.find(a => String(url).includes(String(a.store.id)));
+// The app a store link points at: its store id is in the URL, App Store or Chrome
+// Web Store, or its package name on Google Play, whole, since one can start another.
+const appOfLink = url => storeApps.find(a => String(url).includes(String(a.store.id)) ||
+  (a.play && new RegExp(`[?&]id=${a.play.id.replace(/\./g, '\\.')}(?:&|$)`).test(String(url))));
 
 // The site's pages, leaving out every copy of the design system.
 function pagesIn(dir) {
@@ -212,7 +214,10 @@ function rework(html) {
       if (Array.isArray(node)) return node.forEach(visit);
       if (!node || typeof node !== 'object') return;
       const o = node.offers;
-      const app = o && typeof o === 'object' && !Array.isArray(o) && o.url && appOfLink(o.url);
+      // One Offer, or a list with one per store (#127), all of them this app's.
+      const list = o && typeof o === 'object' ? [o].flat() : [];
+      const apps = new Set(list.map(x => x?.url && appOfLink(x.url)));
+      const app = apps.size === 1 && [...apps][0];
       const codes = app && [...(storeButtons.get(app.id) ?? [])];
       if (codes && codes.length === 1) {
         const next = JSON.parse(read(`dist/store/${app.id}.${codes[0]}.offer.json`));

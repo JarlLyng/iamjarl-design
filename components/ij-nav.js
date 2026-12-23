@@ -28,6 +28,10 @@
 //     the visitor prefers reduced transparency
 //   - below 768px, ONE row: brand and CTA stay, links and the secondary item
 //     fold behind a disclosure button. Escape closes it and returns focus.
+//   - on an Android device, the CTA goes to Google Play when the link carries
+//     that address in data-ij-android, as the generated one does for an app in
+//     both stores (#127). Everywhere else, and without JavaScript, the link is
+//     the one the site served
 //   - `cta-after="<selector>"`: hide the nav's CTA while that element (the
 //     hero's CTA) is on screen, so there is one call to action above the fold
 //
@@ -380,6 +384,7 @@ export class IjNav extends HTMLElement {
 
     this._markCurrent(links);
     this._place();
+    this._toPlay(cta);
     this._watchHeroCta(cta.length > 0);
 
     for (const w of navWarnings({
@@ -408,6 +413,18 @@ export class IjNav extends HTMLElement {
     if (i >= 0) {
       links[i].setAttribute('aria-current', 'page');
       this._marked = links[i];
+    }
+  }
+
+  // One link, two stores: an Android visitor gets Google Play's, and the click
+  // event says so.
+  _toPlay(cta) {
+    if (!/\bAndroid\b/.test(navigator.userAgent)) return;
+    for (const a of cta) {
+      const play = a.getAttribute('data-ij-android');
+      if (!play) continue;
+      a.setAttribute('href', play);
+      a.setAttribute('data-umami-event-store', 'google-play');
     }
   }
 

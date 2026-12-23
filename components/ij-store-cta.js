@@ -12,7 +12,8 @@
 //   locale     sets data-umami-event-locale.
 //   tone       black or white, for a site whose mode does not follow the
 //              system. Echolume is always dark. Without it the badge follows
-//              the visitor's setting.
+//              the visitor's setting. It does nothing for an app in two stores,
+//              whose badges are black everywhere (#127).
 //
 // Left empty, it renders the fragment itself from the registry, for a site with
 // no build step. That copy exists only after JavaScript runs, so crawlers miss
@@ -53,15 +54,19 @@ export class IjStoreCta extends HTMLElement {
   }
 
   apply() {
-    const link = this.querySelector('.ij-store-badge');
-    if (!link) return;
+    const links = [...this.querySelectorAll('.ij-store-badge')];
+    if (!links.length) return;
     const placement = this.getAttribute('placement');
-    if (placement) link.setAttribute('data-umami-event-placement', placement);
     const loc = this.getAttribute('locale');
-    if (loc) link.setAttribute('data-umami-event-locale', loc);
+    for (const a of links) {
+      if (placement) a.setAttribute('data-umami-event-placement', placement);
+      if (loc) a.setAttribute('data-umami-event-locale', loc);
+    }
 
     const tone = this.getAttribute('tone');
     if (tone !== 'black' && tone !== 'white') return;
+    if (links.length > 1) return;
+    const [link] = links;
     const img = link.querySelector('img');
     const box = this.querySelector('.ij-store');
     const app = REGISTRY.apps.find(a => a.id === box?.dataset.ijStore);

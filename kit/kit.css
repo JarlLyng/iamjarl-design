@@ -127,6 +127,10 @@ ij-store-cta { display: block; }
 .ij-store .ij-store-facts { margin: 0; font-size: var(--ij-mkt-small-size); color: var(--ij-color-text-secondary); }
 .ij-store-badge { display: inline-block; border-radius: var(--ij-radius-sm); }
 .ij-store-badge img { display: block; height: 48px; width: auto; }
+/* An app in two stores (#127): the badges side by side, one above the other
+   where they don't fit. Both stores ask for a quarter of the badge's height
+   clear on every side, 12px of 48. */
+.ij-store-badges { display: flex; flex-wrap: wrap; gap: var(--ij-spacing-md); margin-block-end: calc(var(--ij-spacing-md) - var(--ij-spacing-sm)); }
 
 /* ---------- Hero: statement, line, store button, the product ---------- */
 
@@ -142,6 +146,7 @@ ij-store-cta { display: block; }
 .ij-hero--centred .ij-hero__text { align-items: center; text-align: center; }
 .ij-hero--centred .ij-lede { margin-inline: auto; }
 .ij-hero--centred .ij-store { align-items: center; }
+.ij-hero--centred .ij-store-badges { justify-content: center; }
 
 /* ---------- The stage: a scene on the first screen (#147) ----------
    One scene of the site's own behind the hero's words: a photo in colour,
@@ -843,4 +848,5 @@ ij-store-cta { display: block; }
    wide face, or the word runs past the column (found in the dark example). */
 .ij-closing .ij-wordmark { font-size: min(var(--ij-mkt-wordmark-size), 100cqi / var(--ij-wordmark-em, 4)); white-space: nowrap; }
 .ij-closing .ij-store { align-items: center; }
+.ij-closing .ij-store-badges { justify-content: center; }
 .ij-closing .ij-drawing { width: min(100%, 760px); }
