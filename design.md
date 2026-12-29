@@ -389,7 +389,7 @@ Decided by the owner on 2026-11-13 (#124), for iOS 27 and macOS 27. Each app's i
 
 Each app draws one thing: WODrounds' dial, Walkful's footprints, Edwell's playhead over its timeline. The two TrimrPix apps share one drawing, each in its own family's colours.
 
-**One line weight.** The line is **72** on the 1024 canvas, with round caps and joins. Apple asks for no very thin lines, and a vector line gets the glass treatment where a bitmap would not. At the sizes the systems draw, the line comes out at:
+**One line weight.** The line is **72** on the 1024 canvas, with round caps and joins. The owner's model for the weight and the air around it is Edwell's and It's mono's icons (2026-11-13). Apple asks for no very thin lines, and a vector line gets the glass treatment where a bitmap would not. At the sizes the systems draw, the line comes out at:
 
 | Icon | Size | The line |
 |---|---|---|
