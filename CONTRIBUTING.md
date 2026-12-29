@@ -42,9 +42,53 @@ node scripts/build.js
 
 # Run contract tests against generated outputs
 node scripts/test.js
+
+# Check the components, the docs page and the kit's examples in Chrome
+node scripts/test-browser.js
 ```
 
-CI runs all three on every PR plus `swift build` and `npm pack --dry-run`. Generated files in `Sources/` and `dist/` must be in sync with `tokens.json` or PR-CI fails.
+PR CI runs all four on Node 22 and 24, and `npm pack --dry-run`. It also builds and tests the Swift package, and compiles and tests the Kotlin output. Generated files in `Sources/`, `Tests/`, `dist/` and `android/` must be in sync with `tokens.json` and `apps.json`, or it fails.
+
+- **No checks is not green.** PR CI starts only when a file under `paths` in `.github/workflows/pr-ci.yml` changes. A pull request that touches only this file, for example, shows no checks at all, so run the four yourself.
+- **The Kotlin tests** need Gradle and a JDK. The command and the versions are at the top of `android/settings.gradle.kts`.
+- **The browser tests stop after 150 seconds.** If they do on your own machine, it is most likely busy: run them alone.
+- **Chrome sometimes doesn't start on GitHub's runners,** which says nothing about the change. The tests try three times (#152). If a job still fails with `(tried 3 times)`, run it again with `gh run rerun <run> --failed`. If that keeps happening, look at the runner's image.
+
+## Releasing
+
+**Merging a new version to `main` is the release.** `build-tokens.yml` tags it, publishes the GitHub Release from the changelog and asks jsDelivr for every file. A merge that leaves the version alone releases nothing.
+
+- **One pull request at a time.** Wait for `build-tokens.yml` to finish before you merge the next. Nothing keeps two runs apart, and each may push to `main` and set a tag. Auto-merge is turned off.
+- **Look at a README block before the release, not on a branch with the new version.** The blocks in `dist/store/*.readme.md` and `docs/readme-example.md` load their badges from the release's own tag, which doesn't exist until the merge, so the pictures are broken until then. To show one on GitHub first, keep the old version on the branch, with the changelog entry under `## [Unreleased]`, and add the new version last. A badge file that is new in the release can't be shown this way.
+
+### Checking a release
+
+```bash
+gh release view vX.Y.Z
+node scripts/warm-cdn.js X.Y.Z   # jsDelivr serves every file, and those in dist/sri.json match
+```
+
+**A `503` from jsDelivr is not a broken release.** Its `/gh/` path has answered `503 No healthy backends` for minutes at a time while the files were fine (#100). An error page has a hash of its own, so a script that only compares hashes calls every file wrong. Ask GitHub itself before you decide:
+
+```bash
+V=vX.Y.Z
+for f in dist/sri.json dist/css/tokens.css dist/components/ij-nav.js; do
+  want=$(git show "${V}:$f" | shasum -a 256)
+  got=$(curl -sfL "https://raw.githubusercontent.com/JarlLyng/iamjarl-design/$V/$f" | shasum -a 256)
+  [ "$want" = "$got" ] && echo "ok $f" || echo "differs $f"
+done
+```
+
+If GitHub's files are right, wait for jsDelivr. A live site serves its own copy, so it isn't affected.
+
+### Telling the apps
+
+- **Read the issue that asked for the change first.** If it says who files the adoption issues, follow that, or an app gets two.
+- **Try the change in a throwaway copy of the app's repo** before you write the steps. That is how we found a site whose published pages were newer than its source, where a rebuild would have removed text.
+
+## Decided
+
+- **No social card or GitHub social preview for this repo** (#38). That standard is for the product repos.
 
 ## Code style
 
