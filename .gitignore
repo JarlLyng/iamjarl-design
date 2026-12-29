@@ -29,3 +29,6 @@ node_modules/
 # Temporary files
 *.tmp
 *.bak
+
+# Text for the private hub, waiting to be fetched. Never public
+to-hub/
